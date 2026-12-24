@@ -18,6 +18,7 @@ description: Where ferrasage.com is hosted and how it's wired — GitHub repo Fe
 | Env vars / integrations | none |
 | Config | `vercel.json`: `/founder` → `/daliborbuljovcic` redirect, `/de|sv|ja` locale rewrites, SPA fallback to `/index.html` |
 | CI | none (no GitHub Actions); Vercel GitHub app builds on push |
+| IaC | OpenTofu in `infra/` (project settings, GitHub link, domains). Change those there, not in the dashboard; see `infra/README.md` |
 
 Other Vercel scopes on the account (`drazenbuljovcic`, `drazenbuljovcics-projects`, `drazen`) are personal Hobby teams and hold nothing for Ferrasage.
 
