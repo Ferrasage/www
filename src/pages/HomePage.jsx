@@ -16,13 +16,14 @@ import {
   Footer,
   ScrollToTop,
 } from "../components";
-import { useSmoothScroll, useScrollPosition } from "../hooks";
+import { useAppAccess, useSmoothScroll, useScrollPosition } from "../hooks";
 
 function HomePage() {
   const heroSectionRef = useRef(null);
   const { scrollToSection } = useSmoothScroll();
   const showScrollTop = useScrollPosition(heroSectionRef);
   const location = useLocation();
+  useAppAccess();
 
   // Arriving from another page with a target section (e.g. from the founder page).
   useEffect(() => {
