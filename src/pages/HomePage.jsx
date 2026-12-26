@@ -8,6 +8,7 @@ import {
   Expertise,
   Partners,
   OurServices,
+  ProjectsApp,
   Product,
   InnovativeConcepts,
   Founder,
@@ -23,7 +24,7 @@ function HomePage() {
   const { scrollToSection } = useSmoothScroll();
   const showScrollTop = useScrollPosition(heroSectionRef);
   const location = useLocation();
-  useAppAccess();
+  const access = useAppAccess();
 
   // Arriving from another page with a target section (e.g. from the founder page).
   useEffect(() => {
@@ -40,6 +41,7 @@ function HomePage() {
           <Founder />
           <Expertise />
           <Partners />
+          {access === "granted" && <ProjectsApp />}
           <Product />
           <InnovativeConcepts />
           <OurServices />

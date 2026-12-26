@@ -8,6 +8,7 @@ export { ScrollToTop } from "./ScrollToTop";
 export { Headline } from "./Headline";
 export { OurServices } from "./OurServices";
 export { Product } from "./Product";
+export { ProjectsApp } from "./ProjectsApp";
 export { Ntp } from "./Ntp";
 export { Founder } from "./Founder";
 export { FounderAvatar } from "./FounderAvatar";

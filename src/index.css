@@ -118,3 +118,18 @@ body {
   animation: marquee var(--marquee-duration, 30s) linear infinite;
   backface-visibility: hidden;
 }
+
+/* Field lines in the core of the choke (ProjectsApp): one dash and gap per cycle. */
+@keyframes flux {
+  to {
+    stroke-dashoffset: -20;
+  }
+}
+
+@utility animate-flux {
+  animation: flux 1.6s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
