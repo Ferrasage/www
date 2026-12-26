@@ -11,7 +11,7 @@ main() {
         MINGW* | MSYS* | CYGWIN*) # Git Bash and the like: Windows has its own script
             exec powershell.exe -NoProfile -ExecutionPolicy ByPass -c "irm https://ferrasage.com/cli/install.ps1 | iex" ;;
     esac
-    package="${FERRASAGE_CLI_SOURCE:-https://ferrasage.com/cli/ferrasage-0.5.0-py3-none-any.whl}" # or a file or folder, for testing
+    package="${FERRASAGE_CLI_SOURCE:-https://ferrasage.com/cli/ferrasage-0.6.0-py3-none-any.whl}" # or a file or folder, for testing
     case "$0" in
         */install.sh) [ -n "${FERRASAGE_CLI_SOURCE:-}" ] || [ ! -f "${0%/*}/pyproject.toml" ] || package="${0%/*}" ;; # started from the repository: install that
     esac
