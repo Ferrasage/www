@@ -30,10 +30,10 @@ const TURNS = [-1, 1].flatMap((side) =>
 function Choke() {
   return (
     <svg
-      viewBox="0 0 360 360"
+      viewBox="18 14 324 326"
       role="img"
       aria-label="A ring-shaped choke with two windings. The left half is a dimensioned drawing, the right half a map of the magnetic field."
-      className="mx-auto h-auto w-full max-w-[26rem]"
+      className="mx-auto h-auto w-full max-w-[19rem] lg:max-w-[23rem]"
     >
       <defs>
         {/* In a ring core the field falls with 1/r: strongest at the inside. */}
@@ -92,8 +92,8 @@ function Step({ title, note, children }) {
   return (
     <li className="min-w-0">
       <h3 className="text-lg font-bold text-section-heading">{title}</h3>
-      <p className="mt-1 text-sm text-section-muted">{note}</p>
-      <div className="mt-5">{children}</div>
+      <p className="text-sm text-section-muted">{note}</p>
+      <div className="mt-3">{children}</div>
     </li>
   );
 }
@@ -103,6 +103,7 @@ export function ProjectsApp({ variant }) {
   return (
     <Section
       variant={variant}
+      padding="sm"
       id="projects-app"
       data-id="projects-app"
       aria-labelledby="projects-app-title"
@@ -121,11 +122,11 @@ export function ProjectsApp({ variant }) {
         <div className="mx-auto max-w-3xl text-center">
           <h2
             id="projects-app-title"
-            className="text-balance text-3xl font-bold leading-tight text-section-heading md:text-5xl"
+            className="text-balance text-3xl font-bold leading-tight text-section-heading md:text-4xl"
           >
             From one sentence to a simulated EMC filter
           </h2>
-          <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg text-section-text">
+          <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
             Describe what you need. Get up to three sized options, simulated in 2D and 3D, with the files to build them.
           </p>
           <a
@@ -133,10 +134,10 @@ export function ProjectsApp({ variant }) {
             target="_blank"
             rel="noopener noreferrer"
             data-id="projects-app-cta"
-            className="mt-8 inline-flex min-h-14 items-center gap-3 rounded-full bg-section-accent py-2 pl-2 pr-7 text-lg font-semibold text-section-bg transition-[background-color,box-shadow] duration-300 hover:bg-section-accent-hover hover:shadow-[0_0_32px_4px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-section-accent"
+            className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-section-accent py-1.5 pl-1.5 pr-6 font-semibold text-section-bg transition-[background-color,box-shadow] duration-300 hover:bg-section-accent-hover hover:shadow-[0_0_32px_4px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-section-accent"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-section-bg">
-              <img src="/logo-dark.svg" alt="" className="size-9" />
+            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-section-bg">
+              <img src="/logo-dark.svg" alt="" className="size-8" />
             </span>
             <span>
               Try <span className="font-bold">FERRASAGE</span> Projects
@@ -144,20 +145,20 @@ export function ProjectsApp({ variant }) {
           </a>
         </div>
 
-        <ol className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-12 md:grid-cols-2 lg:mt-16 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10">
+        <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:mt-6 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
           <Step title="Describe it" note="In your words, or from your agent.">
-            <p className="rounded-2xl rounded-bl-sm border border-section-border bg-section-surface px-4 py-3 text-section-heading">
+            <p className="rounded-2xl rounded-bl-sm border border-section-border bg-section-surface px-4 py-2.5 text-section-heading">
               DC-link filter, 800 V, 400 A peak, <span className="whitespace-nowrap">8–12 kHz</span>
             </p>
-            <ul className="mt-4 flex flex-wrap gap-2" aria-label="Inputs it understood">
+            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Inputs it understood">
               {SETTLED.map((value) => (
-                <li key={value} className="inline-flex items-center gap-1.5 rounded-full border border-section-accent px-3 py-1 text-sm text-section-text">
+                <li key={value} className="inline-flex items-center gap-1.5 rounded-full border border-section-accent px-2.5 py-0.5 text-sm text-section-text">
                   <span aria-hidden="true" className="text-section-accent">✓</span>
                   {value}
                 </li>
               ))}
             </ul>
-            <p className="mt-4 text-sm text-section-muted">It asks for what is missing. Nothing runs until you approve.</p>
+            <p className="mt-3 text-sm text-section-muted">It asks for what is missing. Nothing runs until you approve.</p>
           </Step>
 
           <li className="min-w-0 md:order-first md:col-span-2 lg:order-none lg:col-span-1">
@@ -168,7 +169,7 @@ export function ProjectsApp({ variant }) {
           <Step title="Build it" note="Compare the options, choose one, take the files.">
             <ul className="divide-y divide-section-border border-y border-section-border">
               {FILES.map((file) => (
-                <li key={file.name} className="flex items-center gap-4 py-3">
+                <li key={file.name} className="flex items-center gap-3 py-2">
                   <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 shrink-0 fill-none stroke-section-accent stroke-[1.6]" strokeLinecap="round" strokeLinejoin="round">
                     <path d={file.icon} />
                   </svg>
