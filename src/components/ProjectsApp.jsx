@@ -1,5 +1,5 @@
 import { APP_URL } from "../data/app";
-import { AgentPill } from "./AgentPill";
+import { AgentPill, PoweredByCli } from "./AgentPill";
 import { Section } from "./Section";
 
 const SETTLED = ["800 V", "400 A peak", "8–12 kHz", "DC link"];
@@ -177,7 +177,10 @@ export function ProjectsApp({ variant }) {
                   <span className="min-w-0">
                     <span className="block font-semibold text-section-heading">{file.name}</span>
                     {file.agent ? (
-                      <AgentPill className="mt-1.5">{file.agent}</AgentPill>
+                      <>
+                        <AgentPill className="mt-1.5">{file.agent}</AgentPill>
+                        <PoweredByCli className="mt-1.5 pl-1" />
+                      </>
                     ) : (
                       <span className="block text-sm text-section-muted">{file.kind}</span>
                     )}

@@ -32,3 +32,16 @@ export function AgentPill({ children, className = "" }) {
     </span>
   );
 }
+
+/** The line beside the pill in the app: what the agent works with. */
+export function PoweredByCli({ className = "" }) {
+  return (
+    <span className={`flex items-center gap-1 whitespace-nowrap text-xs text-section-muted ${className}`}>
+      powered by
+      <img src="/logo-dark.svg" alt="" className="size-5" />
+      <span>
+        <span className="font-bold">FERRASAGE</span> CLI
+      </span>
+    </span>
+  );
+}
