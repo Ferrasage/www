@@ -16,6 +16,7 @@ export { Section } from "./Section";
 export { ContactIcons } from "./ContactIcons";
 export { Figure } from "./Figure";
 export { Tag } from "./Tag";
+export { AgentPill } from "./AgentPill";
 export { Gallery } from "./Gallery";
 export { InnovativeConcepts } from "./InnovativeConcepts";
 export { ProductGallery } from "./ProductGallery";

@@ -1,4 +1,5 @@
 import { APP_URL } from "../data/app";
+import { AgentPill } from "./AgentPill";
 import { Section } from "./Section";
 
 const SETTLED = ["800 V", "400 A peak", "8–12 kHz", "DC link"];
@@ -7,7 +8,7 @@ const FILES = [
   { name: "3D CAD", kind: "STEP", icon: "M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" },
   { name: "Field and heat maps", kind: "2D and 3D", icon: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 11.5v1" },
   { name: "Circuit models", kind: "SPICE, S-parameters", icon: "M2 12h4l2-6 4 12 4-12 2 6h4" },
-  { name: "Handoff", kind: "for your AI agent", icon: "M5 12h13m-5-5 5 5-5 5" },
+  { name: "Handoff", agent: "For your AI agent", icon: "M5 12h13m-5-5 5 5-5 5" },
 ];
 
 const C = 180; // centre of the drawing
@@ -175,7 +176,11 @@ export function ProjectsApp({ variant }) {
                   </svg>
                   <span className="min-w-0">
                     <span className="block font-semibold text-section-heading">{file.name}</span>
-                    <span className="block text-sm text-section-muted">{file.kind}</span>
+                    {file.agent ? (
+                      <AgentPill className="mt-1.5">{file.agent}</AgentPill>
+                    ) : (
+                      <span className="block text-sm text-section-muted">{file.kind}</span>
+                    )}
                   </span>
                 </li>
               ))}
