@@ -11,6 +11,12 @@ const FILES = [
   { name: "Handoff", agent: "For your AI agent", icon: "M5 12h13m-5-5 5 5-5 5" },
 ];
 
+const ITERATIONS = [
+  { name: "Iteration 1", change: "Your first inputs" },
+  { name: "Iteration 2", change: "One input changed" },
+  { name: "Iteration 3", change: "The one you build" },
+];
+
 const C = 180; // centre of the drawing
 const INNER = 74;
 const OUTER = 136;
@@ -99,7 +105,7 @@ function Step({ title, note, children }) {
   );
 }
 
-/** The way into Ferrasage Projects, for people who can open the app: what goes in, what happens, what comes out. */
+/** The way into Ferrasage Projects, for people who can open the app: what goes in, what happens, what comes out, and how to go on from there. */
 export function ProjectsApp({ variant }) {
   return (
     <Section
@@ -128,7 +134,7 @@ export function ProjectsApp({ variant }) {
             From one sentence to a simulated EMC filter
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
-            Describe what you need. Get up to three sized options, simulated in 2D and 3D, with the files to build them.
+            Describe what you need. Get up to three sized options, simulated in 2D and 3D. Change what does not fit, run it again, and take the files to build it.
           </p>
           <a
             href={`${APP_URL}/?page=new`}
@@ -190,6 +196,36 @@ export function ProjectsApp({ variant }) {
             </ul>
           </Step>
         </ol>
+
+        <div
+          data-id="projects-app-iterate"
+          className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-5 border-t border-section-border pt-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-10"
+        >
+          <div>
+            <h3 className="text-lg font-bold text-section-heading">Iterate until it fits</h3>
+            <p className="mt-1 text-pretty text-sm text-section-muted">
+              Change an input yourself, or let your agent propose one. You approve each new run, and every iteration stays in the project.
+            </p>
+          </div>
+          <ol className="flex flex-col gap-2 sm:flex-row sm:items-center" aria-label="An example with three iterations">
+            {ITERATIONS.map((step, i) => {
+              const last = i === ITERATIONS.length - 1;
+              return (
+                <li key={step.name} className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row sm:items-center">
+                  <span className={`min-w-0 flex-1 rounded-xl border px-4 py-2.5 ${last ? "border-section-accent bg-section-surface" : "border-section-border"}`}>
+                    <span className="block font-semibold text-section-heading">{step.name}</span>
+                    <span className="block text-sm text-section-muted">{step.change}</span>
+                  </span>
+                  {!last && (
+                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 rotate-90 self-center fill-none stroke-section-accent stroke-[1.6] sm:rotate-0" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12h13m-5-5 5 5-5 5" />
+                    </svg>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </div>
     </Section>
   );
