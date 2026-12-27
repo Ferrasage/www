@@ -1,13 +1,21 @@
-import { APP_URL } from "../data/app";
+import { APP_URL, PROJECTS_ID } from "../data/app";
 import { AgentPill, PoweredByCli } from "./AgentPill";
 import { Section } from "./Section";
 
 const SETTLED = ["800 V", "400 A peak", "8–12 kHz", "DC link"];
 
+const PARTS = [
+  { name: "EMC filters", note: "In the online app", online: true },
+  { name: "Power inductors", note: "Buck, boost, PFC" },
+  { name: "Transformers", note: "PSFB, DAB, LLC, CLLC, isolated boost, active-clamp forward" },
+  { name: "Common-mode chokes", note: "Wound on a ring" },
+];
+
 const FILES = [
   { name: "3D CAD", kind: "STEP", icon: "M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" },
   { name: "Field and heat maps", kind: "2D and 3D", icon: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 11.5v1" },
   { name: "Circuit models", kind: "SPICE, S-parameters", icon: "M2 12h4l2-6 4 12 4-12 2 6h4" },
+  { name: "FEMM model", kind: "Check our numbers yourself", icon: "M4 5h16v14H4zM4 12h16M12 5v14" },
   { name: "Handoff", agent: "For your AI agent", icon: "M5 12h13m-5-5 5 5-5 5" },
 ];
 
@@ -105,16 +113,16 @@ function Step({ title, note, children }) {
   );
 }
 
-/** The way into Ferrasage Projects, for people who can open the app: what goes in, what happens, what comes out, and how to go on from there. */
+/** The way into Ferrasage Projects, for people who can open the app or got the link ferrasage.com/#projects-app: what goes in, what happens, what comes out, and how to go on from there. */
 export function ProjectsApp({ variant }) {
   return (
     <Section
       variant={variant}
       padding="sm"
-      id="projects-app"
+      id={PROJECTS_ID}
       data-id="projects-app"
       aria-labelledby="projects-app-title"
-      className="relative overflow-hidden border-b border-section-border"
+      className="relative scroll-mt-20 overflow-hidden border-b border-section-border"
     >
       <div
         aria-hidden="true"
@@ -131,10 +139,10 @@ export function ProjectsApp({ variant }) {
             id="projects-app-title"
             className="text-balance text-3xl font-bold leading-tight text-section-heading md:text-4xl"
           >
-            From one sentence to a simulated EMC filter
+            From one sentence to a simulated magnetic component
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
-            Describe what you need. Get up to three sized options, simulated in 2D and 3D. Change what does not fit, run it again, and take the files to build it.
+            Describe what you need. Get up to three sized options, simulated in 3D. Change what does not fit, run it again, and take the files to build it.
           </p>
           <a
             href={`${APP_URL}/?page=new`}
@@ -196,6 +204,19 @@ export function ProjectsApp({ variant }) {
             </ul>
           </Step>
         </ol>
+
+        <div data-id="projects-app-parts" className="mt-8 border-t border-section-border pt-6 lg:mt-6">
+          <h3 className="text-lg font-bold text-section-heading">What it designs</h3>
+          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+            {PARTS.map((part) => (
+              <li key={part.name} className={`rounded-xl border px-4 py-2.5 ${part.online ? "border-section-accent bg-section-surface" : "border-section-border"}`}>
+                <span className="block font-semibold text-section-heading">{part.name}</span>
+                <span className="block text-sm text-section-muted">{part.note}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-3 text-sm text-section-muted">Inductors, transformers and ring chokes are in preview and not in the online app yet.</p>
+        </div>
 
         <div
           data-id="projects-app-iterate"
