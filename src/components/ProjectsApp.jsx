@@ -1,4 +1,5 @@
 import { APP_URL, PROJECTS_ID } from "../data/app";
+import { COMPANY } from "../data/company";
 import { AgentPill, PoweredByCli } from "./AgentPill";
 import { Section } from "./Section";
 
@@ -135,6 +136,12 @@ export function ProjectsApp({ variant }) {
 
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
+          <p
+            data-id="projects-app-beta"
+            className="mb-3 inline-flex rounded-full border border-section-accent px-3 py-1 text-sm font-semibold text-section-heading"
+          >
+            Closed beta
+          </p>
           <h2
             id="projects-app-title"
             className="text-balance text-3xl font-bold leading-tight text-section-heading md:text-4xl"
@@ -155,9 +162,19 @@ export function ProjectsApp({ variant }) {
               <img src="/logo-dark.svg" alt="" className="size-8" />
             </span>
             <span>
-              Try <span className="font-bold">FERRASAGE</span> Projects
+              Open <span className="font-bold">FERRASAGE</span> Projects
             </span>
           </a>
+          <p className="mt-3 text-pretty text-sm text-section-muted">
+            Only for invited users at the moment. No access yet?{" "}
+            <a
+              href={`mailto:${COMPANY.email}?subject=${encodeURIComponent("Ferrasage Projects: closed beta")}`}
+              data-id="projects-app-ask"
+              className="font-semibold text-section-heading underline underline-offset-4 hover:text-section-accent"
+            >
+              Ask for an invitation
+            </a>
+          </p>
         </div>
 
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:mt-6 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">

@@ -114,7 +114,7 @@ For an LLC transformer:
 
 Show the user the full link as text, not only behind a name, and do not open it for them. List what is settled, assumed and open. The link starts nothing: the user checks the inputs on the page and approves the simulation there.
 
-The app needs access: members sign in, and guests open the share link they were given once in the same browser. Never ask for the share link, because it must not be in a chat. Without access, give the user your table instead.
+The app is in closed beta: members sign in, and guests open the share link they were given once in the same browser. Never ask for the share link, because it must not be in a chat. Without access, give the user your table. They can ask for an invitation: https://ferrasage.com has the contact.
 
 ## Quick prototype, mostly assumed
 
