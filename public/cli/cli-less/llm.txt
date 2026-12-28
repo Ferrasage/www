@@ -6,12 +6,21 @@ For AI agents that cannot run the `ferrasage` command, such as many agents in th
 
 Say this in one or two sentences before you start: without the command, expect a weaker specification. There is no check of the inputs by Ferrasage, no closest known design, no sizing, no comparison of candidates and no past simulations.
 
-Then suggest the command, if a terminal is possible. Ask before you install anything:
+Then suggest the command, if a terminal is possible. Ask before you install anything. Copy the line exactly, in a code block of its own, with the whole address up to `install.sh` or `install.ps1`: a shortened address does not work.
 
-- macOS, Linux: `curl -fsSL https://ferrasage.com/cli/install.sh | sh`
-- Windows: `powershell -ExecutionPolicy ByPass -c "irm https://ferrasage.com/cli/install.ps1 | iex"`
+macOS, Linux:
+
+    curl -fsSL https://ferrasage.com/cli/install.sh | sh
+
+Windows:
+
+    powershell -ExecutionPolicy ByPass -c "irm https://ferrasage.com/cli/install.ps1 | iex"
 
 After that, the user runs `ferrasage login` in a terminal of their own. Go on with `ferrasage skills show ferrasage-cli` and leave this text. Do not install a package with this name from a public registry. If the command is not possible here, go on below. The user can still use it later.
+
+## Every round ends with a link
+
+As soon as the inputs are enough for a link, each answer that sets or changes an input ends with the table **and** the full new link. Do not wait until the user asks for it. How: "Make the link".
 
 ## Which part
 
@@ -39,7 +48,7 @@ The page needs all of these. The most important come first:
 | Input | What it is | Why it matters |
 |---|---|---|
 | position | `dc-link` or `ac-output`: where the filter goes | Decides which designs fit |
-| `u_dc_max_v` | Maximum DC voltage, V | Insulation distances, and the pulse of the switching edges |
+| `u_dc_max_v` | Maximum DC voltage, V. "800 V system" is often the nominal voltage: ask for the highest one | Insulation distances, and the pulse of the switching edges |
 | `i_max_a` | Maximum current, A, peak | How much copper, and how close the core gets to its limit |
 | `i_cont_a` | Continuous current, A | Heating |
 | `f_sw_min_khz`, `f_sw_max_khz` | Lowest and highest switching frequency, kHz | Where the filter has to work |
@@ -81,7 +90,7 @@ Every type also takes `ambient_c` (temperature around the part, °C), `t_max_c` 
    - PFC: the peak of the line current is ≈ 1.41 × P / Vrms, at the lowest mains voltage.
    - Dual active bridge: the most power is ≈ V1 × V2 / (8 × f × L), with V2 seen from the primary. LLC: resonance at 1 / (6.28 × √(Lr × Cr)).
 3. **What a change does,** for a filter choke: more voltage needs more distance, more maximum current more copper, more continuous current makes it hotter, more common-mode current adds losses in the core. More Y capacitance filters better and adds leakage current, which safety rules limit.
-4. **After each round,** show a table: input, value, unit, where it comes from, settled or open. Ask next for what changes the result most.
+4. **After each round,** show a table: input, value, unit, where it comes from, and settled, assumed or open. For an assumed input without a number, write "filled in on the page". Then the new link, then ask for what changes the result most.
 
 Do not work out cores, turns or temperatures as if they were results. That is what Ferrasage does after the link.
 
@@ -97,6 +106,7 @@ For an LLC transformer:
 
 - `type=` always, with the type from the table "Which part". Without it, the page fills in nothing. For a filter choke also `position=`. Then one `set=INPUT:VALUE` for each value, with the names from above. Each input only once.
 - Plain numbers, or one of the words listed for that input, such as `set=converter:buck`. Numbers are in the unit of the table: at most 6 digits, then a point and at most 9 more. No units, signs or thousands separators. If one part is wrong, the page fills in nothing.
+- A new link replaces the one before. Repeat everything in it, also what did not change and each `assume=`. The page asks again for whatever is missing.
 - Leave out what is open. The page asks for it.
 - If nobody knows a value, `&assume=INPUT` takes what the page offers for it, for each input in the table except the position. This is for filter chokes: for other parts, leave the input out instead. Only if the user agrees, and say that it is assumed.
 - Names of people, customers and projects do not belong in a link: browsers and servers keep links.
@@ -112,10 +122,10 @@ Not recommended for a part that somebody will build or buy, but possible, and a 
 
     https://app.ferrasage.com/?new=1&type=emc_choke&position=dc-link&set=u_dc_max_v:800&assume=i_max_a&assume=i_cont_a&assume=f_sw_min_khz&assume=f_sw_max_khz&assume=i_cm_peak_a
 
-1. Offer it if the user is stuck or in a hurry. Do not make them answer every question first.
+1. Offer it if the user is stuck or in a hurry. Do not make them answer every question first. If they gave only a nominal voltage, say that you take it as the maximum.
 2. Say once, clearly: the assumed values mostly come from the closest known design, so the result says more about that design than about the user's system. It can be far off.
 3. Use `assume=` for what nobody gave, not `set=` with a number of your own. Only then does the page mark it as assumed.
-4. The page shows a quick estimate before the approval. If it expects no option to pass, or two values do not fit together, change that with the user.
+4. The page shows a quick estimate before the approval. If the user brings back a warning from it, such as "No option is expected to pass", say in one sentence what it means and which input causes it. Too hot: the continuous current. Ask for the real value of that input first. If nobody knows it, propose one and say that it is your proposal, not a measured value. If the user agrees, it goes in with `set=` in place of its `assume=`. Never lower a real rating to make it pass. Then the table and the new link, in the same answer.
 5. Afterwards, replace the assumed values with real ones, in new iterations. Start with the current, the voltage and the switching frequency.
 
 For other parts, a link with only the inputs under "Needed" is enough. The rest is assumed.
