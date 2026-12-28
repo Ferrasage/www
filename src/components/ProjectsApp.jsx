@@ -137,10 +137,10 @@ export function ProjectsApp({ variant }) {
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
           <p
-            data-id="projects-app-beta"
+            data-id="projects-app-alpha"
             className="mb-3 inline-flex rounded-full border border-section-accent px-3 py-1 text-sm font-semibold text-section-heading"
           >
-            Closed beta
+            Closed alpha
           </p>
           <h2
             id="projects-app-title"
@@ -168,7 +168,7 @@ export function ProjectsApp({ variant }) {
           <p className="mt-3 text-pretty text-sm text-section-muted">
             Only for invited users at the moment. No access yet?{" "}
             <a
-              href={`mailto:${COMPANY.email}?subject=${encodeURIComponent("Ferrasage Projects: closed beta")}`}
+              href={`mailto:${COMPANY.email}?subject=${encodeURIComponent("Ferrasage Projects: closed alpha")}`}
               data-id="projects-app-ask"
               className="font-semibold text-section-heading underline underline-offset-4 hover:text-section-accent"
             >

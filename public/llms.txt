@@ -1,15 +1,15 @@
 # Ferrasage
 
-> Engineering company for power electronics, magnetics and electrification architecture. Ferrasage Projects, its app in closed beta, designs and simulates EMI filter chokes, power inductors and transformers, and an AI agent can prepare the inputs for it.
+> Engineering company for power electronics, magnetics and electrification architecture. Ferrasage Projects, its app in closed alpha, designs and simulates EMI filter chokes, power inductors and transformers, and an AI agent can prepare the inputs for it.
 
-Ferrasage Projects is in closed beta, only for invited users: members sign in, and guests open the share link they were given. Without access, the user can ask office@ferrasage.com for an invitation. An agent can prepare the inputs before that. Never ask for the share link in a chat. A person checks the inputs and approves each simulation in the app.
+Ferrasage Projects is in closed alpha, only for invited users: members sign in, and guests open the share link they were given. Without access, the user can ask office@ferrasage.com for an invitation. An agent can prepare the inputs before that. Never ask for the share link in a chat. A person checks the inputs and approves each simulation in the app.
 
 ## Design a part with an AI agent
 
 - [Without the command](https://ferrasage.com/cli/cli-less/llms.txt): for agents that cannot run the `ferrasage` command, such as many in the cloud. Work out the inputs with the user, and make a link that opens the app filled in
 - [Install the command on macOS and Linux](https://ferrasage.com/cli/install.sh): works better, if there is a terminal. The user runs `curl -fsSL https://ferrasage.com/cli/install.sh | sh`, then `ferrasage login`. Ask before you install anything
 - [Install the command on Windows](https://ferrasage.com/cli/install.ps1): the user runs `powershell -ExecutionPolicy ByPass -c "irm https://ferrasage.com/cli/install.ps1 | iex"`, then `ferrasage login`. Ask before you install anything
-- [Ferrasage Projects](https://app.ferrasage.com/): the app, with projects, simulations and results. Closed beta, only for invited users
+- [Ferrasage Projects](https://app.ferrasage.com/): the app, with projects, simulations and results. Closed alpha, only for invited users
 
 ## The company
 
