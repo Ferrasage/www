@@ -142,7 +142,7 @@ export function ProjectsApp({ variant }) {
             From one sentence to a simulated magnetic component
           </h2>
           <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
-            Describe what you need. Get up to three sized options, simulated in 3D. Change what does not fit, run it again, and take the files to build it.
+            Describe what you need. Get up to three sized options, simulated in 2D and 3D. Change what does not fit, run it again, and take the files to build it.
           </p>
           <a
             href={`${APP_URL}/?page=new`}
