@@ -56,6 +56,8 @@ The page needs all of these. The most important come first:
 
 Optional: `c_y_nf` (Y capacitor, nF), `c_x_nf` (X capacitor, nF), `r_series_ohm` (series resistance, Ω), `epc_max_pf` (maximum winding capacitance, pF). A noise target needs both `loss_db` (dB) and `loss_at_khz` (kHz, 10 to 100000): how much less common-mode noise, and at which frequency.
 
+Only if the user names them: `n_turns` (turns), `l_dm_target_uh` (differential-mode inductance to reach, µH), `i_short_peak_a` (peak short-circuit current, A), `n_cores` (1 to 3), and of the converter `switch_tech` (`SiC`, `IGBT` or `GaN`), `t_rise_ns` (rise time, ns), `c_sw_gnd_pf_per_phase` (switch to chassis, pF), `l_comm_loop_nh` (commutation loop, nH), `esr_dclink_mohm` and `esl_dclink_nh` (DC-link capacitor, mΩ and nH).
+
 ## Other parts: what to find out
 
 | Type | Needed | Optional |
@@ -77,6 +79,14 @@ Every type also takes `ambient_c` (temperature around the part, °C), `t_max_c` 
 - `l_m_target_uh` (µH): magnetizing inductance. `l_series_uh` (µH): series or resonant inductance; for `isolated_boost_transformer` and `acf_transformer` the most leakage that is allowed. `series_inductor`: `separate` or `built-in`, so whether the leakage has to be that inductance.
 - `isolation_v` (V): insulation test voltage.
 - `current_a` (A, rms), `l_cm_target_uh` (µH), `i_cm_a` (A, peak common-mode current), `v_cm_v` (V, common-mode voltage on the choke): for `wound_cm_choke`.
+
+Settings, only if the user names them. Otherwise Ferrasage takes a usual value:
+
+- Every type: `cooling_w_m2k` (cooling of the surface, W/m²K), `sat_margin_pct` (share of the saturation field to use, %), `l_min_pct` and `l_max_pct` (inductance allowed, % of the target), `material` (core material), `only_core` (this core, by its name), `density_a_mm2` (current density, A/mm²), `max_options` (1 to 3).
+- All but `wound_cm_choke`: `shapes` (such as `PQ,ETD`), `strand_mm` (litz strand, mm). Transformers: `insulation_kv_mm`, `insulation_min_mm` (between the windings).
+- `power_inductor`: `efficiency_pct`, `ripple_pct`, or the currents themselves: `i_dc_a` (average) and `i_ripple_a` (peak to peak).
+- `psfb_transformer`, `acf_transformer`: `duty_max_pct`, `drop_pct` (rectifier and resistance). `dab_transformer`: `phase_deg` (phase shift at full power). `llc_transformer`: `quality`, `lm_to_lr`. `psfb_transformer`, `dab_transformer`, `llc_transformer`: `series_tolerance_pct` (of a built-in series inductance).
+- `isolated_boost_transformer`: `step_up_pct`. `wound_cm_choke`: `stacking_pct` (metal in a tape-wound core), `wire_max_mm`.
 
 ## Think it through, in a few rounds
 
@@ -105,7 +115,8 @@ For an LLC transformer:
     https://app.ferrasage.com/?new=1&type=llc_transformer&set=vin_v:400&set=vout_v:48&set=power_w:3000&set=f_sw_khz:150
 
 - `type=` always, with the type from the table "Which part". Without it, the page fills in nothing. For a filter choke also `position=`. Then one `set=INPUT:VALUE` for each value, with the names from above. Each input only once.
-- Plain numbers, or one of the words listed for that input, such as `set=converter:buck`. Numbers are in the unit of the table: at most 6 digits, then a point and at most 9 more. No units, signs or thousands separators. If one part is wrong, the page fills in nothing.
+- The user can also give a whole design for an inductor, transformer or ring choke: `set=options.1.core:PQ50/35&set=options.1.material:3C95&set=options.1.n_p:9&set=options.1.gap_mm:1.5&set=options.1.wire_p:Litz%20200x0.1`, and `options.1.n_s` and `options.1.wire_s` for a second winding. Leave it out if they did not name one: Ferrasage then sizes up to three options.
+- For every other input plain numbers, or one of the words listed for that input, such as `set=converter:buck`. Numbers are in the unit of the table: at most 6 digits, then a point and at most 9 more. No units, signs or thousands separators. If one part is wrong, the page fills in nothing.
 - A new link replaces the one before. Repeat everything in it, also what did not change and each `assume=`. The page asks again for whatever is missing.
 - Leave out what is open. The page asks for it.
 - If nobody knows a value, `&assume=INPUT` takes what the page offers for it, for each input in the table except the position. This is for filter chokes: for other parts, leave the input out instead. Only if the user agrees, and say that it is assumed.
@@ -140,6 +151,7 @@ For other parts, a link with only the inputs under "Needed" is enough. The rest 
 | `ferrasage projects suggest`, `ferrasage projects size` | Nothing replaces these. Say which way a change moves the result, and that it is not sized |
 | `ferrasage projects designs` | Ask the user which known design they start from, or leave it to the page |
 | `ferrasage compare` | Compare the two result files yourself: rows with the same case, quantity and position |
+| `ferrasage auto-approve` | Not possible without the command. The user approves each simulation on the page |
 | `ferrasage doctor` | Ask the user what the page says |
 
 ## Go on with a simulated design
