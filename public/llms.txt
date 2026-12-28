@@ -2,7 +2,7 @@
 
 > Engineering company for power electronics, magnetics and electrification architecture. Ferrasage Projects, its app in closed alpha, designs and simulates EMI filter chokes, power inductors and transformers, and an AI agent can prepare the inputs for it.
 
-Ferrasage Projects is in closed alpha, only for invited users: members sign in, and guests open the share link they were given. Without access, the user can ask office@ferrasage.com for an invitation. An agent can prepare the inputs before that. Never ask for the share link in a chat. A person checks the inputs and approves each simulation in the app.
+Ferrasage Projects is in closed alpha, only for invited users: members sign in, and guests open the share link they were given. An agent can prepare the inputs without access. Never ask for the share link in a chat. A person checks the inputs and approves each simulation in the app.
 
 ## Design a part with an AI agent
 

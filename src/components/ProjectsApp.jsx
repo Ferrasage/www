@@ -1,5 +1,4 @@
 import { APP_URL, PROJECTS_ID } from "../data/app";
-import { COMPANY } from "../data/company";
 import { AgentPill, PoweredByCli } from "./AgentPill";
 import { Section } from "./Section";
 
@@ -136,12 +135,6 @@ export function ProjectsApp({ variant }) {
 
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <p
-            data-id="projects-app-alpha"
-            className="mb-3 inline-flex rounded-full border border-section-accent px-3 py-1 text-sm font-semibold text-section-heading"
-          >
-            Closed alpha
-          </p>
           <h2
             id="projects-app-title"
             className="text-balance text-3xl font-bold leading-tight text-section-heading md:text-4xl"
@@ -165,15 +158,14 @@ export function ProjectsApp({ variant }) {
               Open <span className="font-bold">FERRASAGE</span> Projects
             </span>
           </a>
-          <p className="mt-3 text-pretty text-sm text-section-muted">
-            Only for invited users at the moment. No access yet?{" "}
-            <a
-              href={`mailto:${COMPANY.email}?subject=${encodeURIComponent("Ferrasage Projects: closed alpha")}`}
-              data-id="projects-app-ask"
-              className="font-semibold text-section-heading underline underline-offset-4 hover:text-section-accent"
+          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-sm text-section-muted">
+            <span
+              data-id="projects-app-alpha"
+              className="inline-flex rounded-full border border-section-accent bg-section-surface px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-section-heading"
             >
-              Ask for an invitation
-            </a>
+              Closed alpha
+            </span>
+            Only for invited users at the moment
           </p>
         </div>
 
