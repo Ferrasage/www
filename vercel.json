@@ -4,6 +4,11 @@
       "source": "/founder",
       "destination": "/daliborbuljovcic",
       "permanent": true
+    },
+    {
+      "source": "/cli/cli-less/llm.txt",
+      "destination": "/cli/cli-less/llms.txt",
+      "permanent": true
     }
   ],
   "rewrites": [
