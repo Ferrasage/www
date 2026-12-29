@@ -1,0 +1,301 @@
+import { memo } from "react";
+
+// The example parts in a see-through housing, drawn from their geometry. Illustrations, not designs.
+// x: right, y: away from the viewer, z: up. The camera only tilts; the part and its housing turn by TURN.
+const TILT = 37;
+const TURN = -28;
+const FLOOR = -16;
+
+const rad = (deg) => (deg * Math.PI) / 180;
+const [SIN, COS] = [Math.sin(rad(TILT)), Math.cos(rad(TILT))];
+const [CT, ST] = [Math.cos(rad(TURN)), Math.sin(rad(TURN))];
+const at = (x, y, z) => [x, -(y * SIN + z * COS)];
+const spin = (x, y) => [x * CT - y * ST, x * ST + y * CT];
+const on = (x, y, z) => at(...spin(x, y), z); // from the housing's own axes
+const path = (points, open) => `M${points.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}${open ? "" : "Z"}`;
+const line = (points, z) => points.map((p) => on(p.x, p.y, z));
+const sheet = (points, top, bottom) => path([...line(points, top), ...line(points, bottom).reverse()]);
+const disc = (x, y, z, r) => {
+  const [cx, cy] = on(x, y, z);
+  return { cx, cy, rx: r, ry: r * SIN };
+};
+
+/** A rectangle with round corners, from above: all of it, and the runs that face the viewer and face away. */
+function outline(l, w, r) {
+  const all = [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]].flatMap(([sx, sy, from]) =>
+    Array.from({ length: 13 }, (_, i) => {
+      const a = rad(from + i * 7.5);
+      return { x: sx * (l - r) + r * Math.cos(a), y: sy * (w - r) + r * Math.sin(a), front: spin(Math.cos(a), Math.sin(a))[1] < 0 };
+    }),
+  );
+  const start = all.findIndex((p, i) => p.front && !all[(i + all.length - 1) % all.length].front);
+  const round = [...all.slice(start), ...all.slice(0, start)];
+  const [front, back] = [round.filter((p) => p.front), round.filter((p) => !p.front)];
+  // Each run goes on to the first point of the other, so that no gap is left between them.
+  return { all, front: [...front, back[0]], back: [...back, front[0]] };
+}
+
+const COPPER = { top: "#d18a55", side: "#a9683b", edge: "#5f3418", shine: "#f3c79c" };
+const IRON = { stops: ["#59657a", "#59657a"], inside: "#3a4558", outside: "#3a4558", line: "#7f8ca3", insert: "#2b3444" };
+const FIELD = ["#e8553d", "#f0b541", "#7fc97a", "#3f8fc4", "#2f4f9e"];
+
+function look(view, part) {
+  if (view === "field") return { ...COPPER, stops: FIELD, inside: "#b5402e", outside: "#2b4684", insert: "#c9a13f", flux: true };
+  if (view === "current") return { ...IRON, top: "#f0b541", side: "#e0563a", edge: "#6b2416", shine: "#ffe9b0" };
+  if (view === "heat") {
+    const { core, copper } = part.heat;
+    return { stops: core, inside: core[0], outside: core.at(-1), insert: "#3f8fc4", top: copper[0], side: copper[1], edge: "#6b2416", shine: "#ffd0a0" };
+  }
+  const [paper, ink] = ["var(--section-bg)", "var(--section-eyebrow)"];
+  return { core: "var(--section-surface)", inside: "var(--section-surface)", outside: "var(--section-surface)", insert: "var(--section-surface)", line: ink, top: paper, side: paper, edge: ink };
+}
+
+/** The colour at `t` (0 to 1) between the stops. */
+function mix(stops, t) {
+  const place = Math.min(0.9999, Math.max(0, t)) * (stops.length - 1);
+  const [a, b] = [stops[Math.floor(place)], stops[Math.floor(place) + 1]].map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+  return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * (place % 1))).join(" ")})`;
+}
+const FLUX = { fill: "none", stroke: "#fff", strokeOpacity: 0.5, strokeWidth: 1.2, strokeDasharray: "12 8", className: "animate-flux" };
+const skin = (c) => ({ stroke: c.edge, strokeWidth: 1.5, strokeLinejoin: "round" });
+
+// ── Common-mode choke: a ring with two windings of ten turns ──
+const [INNER, OUTER, HIGH] = [74, 136, 58];
+const TURNS = [0, 180].flatMap((side) => Array.from({ length: 10 }, (_, i) => side + (i - 4.5) * 13));
+
+function Ring({ c, id }) {
+  const arc = (r, z, from, to) => Array.from({ length: 49 }, (_, i) => {
+    const a = rad(from + ((to - from) * i) / 48);
+    return at(r * Math.cos(a), r * Math.sin(a), z);
+  });
+  const half = (from, to) => path([...arc(OUTER, HIGH, from, to), ...arc(INNER, HIGH, to, from)]);
+  const core = c.core ?? `url(#${id}-ring)`;
+  const winding = (deg) => {
+    const a = rad(deg + TURN);
+    const point = (r, s, z) => at(r * Math.cos(a) - s * Math.sin(a), r * Math.sin(a) + s * Math.cos(a), z);
+    const face = (...corners) => path(corners.map((p) => point(...p)));
+    const [i, o, s, low, up] = [INNER - 8, OUTER + 8, 5, -5, HIGH + 6];
+    return (
+      <g key={deg}>
+        {Math.sin(a) < 0 && <path d={face([o, -s, up], [o, s, up], [o, s, low], [o, -s, low])} fill={c.side} {...skin(c)} />}
+        {Math.sin(a) > 0 && <path d={face([i, -s * 0.8, up], [i, s * 0.8, up], [i, s * 0.8, low], [i, -s * 0.8, low])} fill={c.side} {...skin(c)} />}
+        <path d={face([i, -s, up], [o, -s, up], [o, s, up], [i, s, up])} fill={c.top} {...skin(c)} />
+        {c.shine && <path d={path([point(i + 4, 1.5, up), point(o - 4, 1.5, up)], true)} fill="none" stroke={c.shine} strokeWidth="1.8" strokeLinecap="round" />}
+      </g>
+    );
+  };
+  const depth = (deg) => Math.sin(rad(deg + TURN));
+  const order = [...TURNS].sort((a, b) => depth(b) - depth(a));
+
+  return (
+    <g>
+      <path d={path([...arc(OUTER, HIGH, 180, 360), ...arc(OUTER, 0, 360, 180)])} fill={c.outside} stroke={c.line} />
+      <path d={path([...arc(INNER, HIGH, 0, 180), ...arc(INNER, 0, 180, 0)])} fill={c.inside} stroke={c.line} />
+      <path d={half(0, 360)} fill={core} />
+      {c.line && [INNER, OUTER].map((r) => <path key={r} d={path(arc(r, HIGH, 0, 360))} fill="none" stroke={c.line} />)}
+      {c.flux && [84, 96, 109, 123].map((r) => <path key={r} d={path(arc(r, HIGH, 0, 360))} {...FLUX} />)}
+      {order.map(winding)}
+    </g>
+  );
+}
+
+// ── DC-link filter: an oval core, two straight bars through it, and a block between them ──
+const TALL = 66;
+const oval = (t) => outline(84 + 50 * t, 28 + 50 * t, 22 + 48 * t);
+const BANDS = 14;
+
+/** A box in the housing's own axes. Seen are its top, its front (-y) and its right side (+x). */
+function Box({ x, y, z, top, side, ...line }) {
+  const [[x0, x1], [y0, y1], [z0, z1]] = [x, y, z];
+  return (
+    <g strokeLinejoin="round" {...line}>
+      <path d={path([on(x0, y0, z1), on(x1, y0, z1), on(x1, y0, z0), on(x0, y0, z0)])} fill={side} />
+      <path d={path([on(x1, y0, z1), on(x1, y1, z1), on(x1, y1, z0), on(x1, y0, z0)])} fill={side} />
+      <path d={path([on(x0, y0, z1), on(x1, y0, z1), on(x1, y1, z1), on(x0, y1, z1)])} fill={top} />
+    </g>
+  );
+}
+const Bars = ({ c, z }) => [-34, 34].map((x) => <Box key={x} x={[x - 17, x + 17]} y={[-13, 13]} z={z} top={c.top} side={c.side} {...skin(c)} />);
+
+function Oval({ c, lid }) {
+  const [inner, outer] = [oval(0), oval(1)];
+  const half = (run) => (
+    <g>
+      {c.core
+        ? <path d={path([...line(outer[run], TALL), ...line(inner[run], TALL).reverse()])} fill={c.core} />
+        : Array.from({ length: BANDS }, (_, i) => {
+          const colour = mix(c.stops, (i + 0.5) / BANDS);
+          return <path key={i} d={path([...line(oval((i + 1) / BANDS)[run], TALL), ...line(oval(i / BANDS)[run], TALL).reverse()])} fill={colour} stroke={colour} strokeWidth="0.6" />;
+        })}
+      {c.line && [inner, outer].map((o, i) => <path key={i} d={path(line(o[run], TALL), true)} fill="none" stroke={c.line} />)}
+      {c.flux && [0.2, 0.5, 0.8].map((t) => <path key={t} d={path(line(oval(t)[run], TALL), true)} {...FLUX} />)}
+    </g>
+  );
+  return (
+    <g>
+      <path d={sheet(inner.back, TALL, 0)} fill={c.inside} stroke={c.line} />
+      {half("back")}
+      <Box x={[-52, -18]} y={[-13, 13]} z={[-6, lid]} top={c.top} side={c.side} {...skin(c)} />
+      <Box x={[-12, 12]} y={[-24, 24]} z={[6, TALL - 6]} top={c.insert} side={c.insert} stroke={c.line ?? c.edge} strokeOpacity="0.7" />
+      <Box x={[18, 52]} y={[-13, 13]} z={[-6, lid]} top={c.top} side={c.side} {...skin(c)} />
+      <path d={sheet(outer.front, TALL, 0)} fill={c.outside} stroke={c.line} />
+      {half("front")}
+    </g>
+  );
+}
+
+// ── Transformer: two E-shaped halves, with two windings around the middle leg ──
+const [E_LONG, E_LEG, E_DEEP, E_HIGH, E_YOKE] = [126, 92, 50, 104, 22];
+const COILS = [{ from: 25, to: 51, turns: 8 }, { from: 55, to: 79, turns: 4 }];
+
+function ECore({ c, id }) {
+  const core = { top: c.core ?? `url(#${id}-e)`, side: c.core ?? `url(#${id}-e)`, stroke: c.line ?? "#1b2436", strokeOpacity: c.line ? 1 : 0.45 };
+  const leg = ([a, b]) => (
+    <g>
+      <Box x={[a, b]} y={[-E_DEEP, E_DEEP]} z={[E_YOKE, E_HIGH - E_YOKE]} {...core} />
+      {/* where the two halves meet */}
+      <path d={path([on(a, -E_DEEP, E_HIGH / 2), on(b, -E_DEEP, E_HIGH / 2), on(b, E_DEEP, E_HIGH / 2)], true)} fill="none" stroke={core.stroke} />
+    </g>
+  );
+  const wrap = outline(82, 86, 40);
+  const flange = outline(86, 91, 43);
+  return (
+    <g>
+      <Box x={[-E_LONG, E_LONG]} y={[-E_DEEP, E_DEEP]} z={[0, E_YOKE]} {...core} />
+      {leg([-E_LONG, -E_LEG])}
+      {COILS.map(({ from, to, turns }, n) => {
+        const step = (to - from) / turns;
+        return (
+          <g key={from}>
+            {n > 0 && <path d={sheet(flange.front, from - 1, from - 3)} fill="var(--section-surface-2)" stroke="var(--section-eyebrow)" />}
+            {n > 0 && <path d={path(line(flange.all, from - 1))} fill="var(--section-surface-2)" stroke="var(--section-eyebrow)" />}
+            {Array.from({ length: turns }, (_, i) => (
+              <g key={i}>
+                <path d={sheet(wrap.front, from + (i + 1) * step, from + i * step)} fill={c.side} {...skin(c)} strokeWidth={step < 4 ? 0.9 : 1.4} />
+                {c.shine && <path d={path(line(wrap.front, from + (i + 0.62) * step), true)} fill="none" stroke={c.top} strokeWidth={step * 0.34} />}
+              </g>
+            ))}
+            <path d={path(line(wrap.all, to))} fill={c.top} {...skin(c)} />
+          </g>
+        );
+      })}
+      {leg([E_LEG, E_LONG])}
+      <Box x={[-E_LONG, E_LONG]} y={[-E_DEEP, E_DEEP]} z={[E_HIGH - E_YOKE, E_HIGH]} {...core} />
+      {c.flux && [-28, 0, 28].map((y) => (
+        <g key={y}>
+          <path d={path([on(0, y, E_HIGH), on(E_LONG, y, E_HIGH), on(E_LONG, y, 0)], true)} {...FLUX} />
+          <path d={path([on(0, y, E_HIGH), on(-E_LONG, y, E_HIGH)], true)} {...FLUX} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+/** `part` twice, as a drawing and as `view` shows it. The clip paths `ID-left` and `ID-right` say how much of each is seen. */
+export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
+  const { long, wide, lid } = part.house;
+  const e = part.id === "transformer";
+  const seen = look(view, part);
+  const both = (draw) => [["left", look("drawing", part)], ["right", seen]].map(([side, c]) => (
+    <g key={side} clipPath={`url(#${id}-${side})`}>{draw(c)}</g>
+  ));
+
+  const walls = outline(long, wide, 30);
+  const glass = "var(--section-eyebrow)";
+  const corners = [-1, 1].flatMap((x) => [-1, 1].map((y) => ({ x, y })));
+  const apart = e ? 58 : 70; // the terminals from the middle
+  // The bars of the filter are their own terminals.
+  const ends = part.id === "filter" ? [] : corners;
+  const near = ({ x, y }) => spin(x * long, y * apart)[1] < 0;
+  const middle = e ? 42 : HIGH / 2;
+
+  const terminal = (c) => ({ x, y }) => {
+    const corner = (dx, dy) => on(x * (long + dx), y * apart + dy, middle);
+    return (
+      <g key={`${x}${y}`}>
+        <path d={path([corner(-10, -9), corner(24, -9), corner(24, 9), corner(-10, 9)])} fill={c.top} {...skin(c)} />
+        <ellipse {...disc(x * (long + 13), y * apart, middle, 4.5)} fill="var(--section-bg)" stroke={c.edge} />
+      </g>
+    );
+  };
+  const lead = (c) => ({ x, y }) => {
+    const a = rad(58.5); // the last turn on the ring
+    const from = e ? on(x * 62, y * 78, middle) : on(x * (OUTER + 6) * Math.cos(a), y * (OUTER + 6) * Math.sin(a), middle);
+    const via = e ? on(x * (long - 42), y * 88, middle) : on(x * (long - 40), y * 112, middle);
+    const d = `M${from.join(" ")}Q${via.join(" ")} ${on(x * (long - 8), y * apart, middle).join(" ")}`;
+    return (
+      <g key={`${x}${y}`} fill="none" strokeLinecap="round">
+        <path d={d} stroke={c.edge} strokeWidth="8" />
+        <path d={d} stroke={c.top} strokeWidth="5.5" />
+      </g>
+    );
+  };
+  const foot = ({ x, y }) => {
+    const [cx, cy] = [x * (long + 12), y * (wide - 32)];
+    const points = Array.from({ length: 13 }, (_, i) => rad(-90 + i * 15)).map((a) => on(cx + x * 13 * Math.cos(a), cy + 13 * Math.sin(a), FLOOR));
+    return (
+      <g key={`${x}${y}`} stroke={glass} strokeOpacity="0.7">
+        <path d={path([on(x * long, cy - 13, FLOOR), ...points, on(x * long, cy + 13, FLOOR)])} fill={glass} fillOpacity="0.14" />
+        <ellipse {...disc(cx, cy, FLOOR, 5)} fill="var(--section-bg)" />
+      </g>
+    );
+  };
+  const inFront = e ? ({ y }) => y < 0 : near;
+  // A soft reflection: a slanted band over the lid.
+  const shine = [[-long + 34, wide], [-long + 100, wide], [long - 110, -wide], [long - 176, -wide]];
+  const stops = seen.stops ?? [];
+
+  return (
+    <>
+      <defs>
+        {/* In a ring core the field falls with 1/r: strongest at the inside. */}
+        <radialGradient id={`${id}-ring`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={OUTER} gradientTransform={`translate(0 ${-HIGH * COS}) scale(1 ${SIN})`}>
+          {stops.map((colour, i) => <stop key={i} offset={INNER / OUTER + (1 - INNER / OUTER) * (i / (stops.length - 1)) ** 0.85} stopColor={colour} />)}
+        </radialGradient>
+        <radialGradient id={`${id}-e`} gradientUnits="userSpaceOnUse" cx="0" cy={-E_HIGH * COS * 0.6} r="150">
+          {stops.slice(view === "field" ? 1 : 0, view === "field" ? 4 : undefined).map((colour, i, all) => <stop key={i} offset={0.15 + (0.85 * i) / (all.length - 1)} stopColor={colour} />)}
+        </radialGradient>
+        <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor={glass} stopOpacity="0.2" />
+          <stop offset="1" stopColor={glass} stopOpacity="0.05" />
+        </linearGradient>
+        <clipPath id={`${id}-lid`}><path d={path(line(walls.all, lid))} /></clipPath>
+      </defs>
+
+      {corners.map(foot)}
+      <path d={path(line(walls.all, FLOOR))} fill={glass} fillOpacity="0.1" stroke={glass} strokeOpacity="0.35" />
+      <path d={sheet(walls.back, lid, FLOOR)} fill={glass} fillOpacity="0.05" />
+
+      {both((c) => (
+        <>
+          {ends.filter((end) => !near(end)).map(terminal(c))}
+          {ends.filter((end) => !inFront(end)).map(lead(c))}
+          {part.id === "choke" && <Ring c={c} id={id} />}
+          {part.id === "filter" && <Oval c={c} lid={lid} />}
+          {e && <ECore c={c} id={id} />}
+          {ends.filter(inFront).map(lead(c))}
+        </>
+      ))}
+
+      <path d={sheet(walls.front, lid, FLOOR)} fill={`url(#${id}-wall)`} />
+      {[walls.front[0], walls.front.at(-1)].map((p, i) => (
+        <path key={i} d={path([on(p.x, p.y, lid), on(p.x, p.y, FLOOR)], true)} stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
+      ))}
+      <path d={path(line(walls.front, FLOOR), true)} fill="none" stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
+      <path d={path(line(walls.all, lid))} fill={glass} fillOpacity="0.06" stroke={glass} strokeWidth="1.75" />
+      <path d={path(line(outline(long - 7, wide - 7, 24).all, lid))} fill="none" stroke={glass} strokeOpacity="0.4" />
+      <g clipPath={`url(#${id}-lid)`}>
+        <path d={path(shine.map(([x, y]) => on(x, y, lid)))} fill="#fff" fillOpacity="0.055" />
+      </g>
+      {corners.map(({ x, y }) => (
+        <ellipse key={`${x}${y}`} {...disc(x * (long - 23), y * (wide - 23), lid, 6)} fill="var(--section-surface)" stroke={glass} strokeOpacity="0.8" />
+      ))}
+      {both((c) => (
+        <>
+          {ends.filter(near).map(terminal(c))}
+          {part.id === "filter" && <Bars c={c} z={[lid, lid + 24]} />}
+        </>
+      ))}
+    </>
+  );
+});

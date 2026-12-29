@@ -1,9 +1,9 @@
+import { Fragment, useState } from "react";
 import { APP_URL, PROJECTS_ID } from "../data/app";
+import { PARTS as EXAMPLES } from "../data/exampleParts";
 import { AgentPill, PoweredByCli } from "./AgentPill";
-import { HousedChoke } from "./HousedChoke";
+import { HousedPart } from "./HousedPart";
 import { Section } from "./Section";
-
-const SETTLED = ["525 V", "30 A", "4 mH", "100 kHz"];
 
 const PARTS = [
   { name: "EMC filters", note: "In the online app", online: true },
@@ -39,6 +39,10 @@ function Step({ title, note, children }) {
 
 /** The way into Ferrasage Projects, for people who can open the app or got the link ferrasage.com/#projects-app: what goes in, what happens, what comes out, and how to go on from there. */
 export function ProjectsApp({ variant }) {
+  const [example, setExample] = useState(EXAMPLES[0].id);
+  const part = EXAMPLES.find((one) => one.id === example);
+  const [kind, ...settled] = part.ask;
+
   return (
     <Section
       variant={variant}
@@ -96,10 +100,10 @@ export function ProjectsApp({ variant }) {
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:mt-6 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
           <Step title="Describe it" note="In your words, or from your agent.">
             <p className="rounded-2xl rounded-bl-sm border border-section-border bg-section-surface px-4 py-2.5 text-section-heading">
-              Common-mode choke, <span className="whitespace-nowrap">525 V</span>, <span className="whitespace-nowrap">30 A</span>, <span className="whitespace-nowrap">4 mH</span>, <span className="whitespace-nowrap">100 kHz</span>
+              {kind}{settled.map((value) => <Fragment key={value}>, <span className="whitespace-nowrap">{value}</span></Fragment>)}
             </p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Inputs it understood">
-              {SETTLED.map((value) => (
+              {settled.map((value) => (
                 <li key={value} className="inline-flex items-center gap-1.5 rounded-full border border-section-accent px-2.5 py-0.5 text-sm text-section-text">
                   <span aria-hidden="true" className="text-section-accent">✓</span>
                   {value}
@@ -111,7 +115,7 @@ export function ProjectsApp({ variant }) {
 
           <li className="min-w-0 md:order-first md:col-span-2 lg:order-none lg:col-span-1">
             <h3 className="sr-only">It is sized and simulated</h3>
-            <HousedChoke className="mx-auto h-auto w-full max-w-[24rem] lg:max-w-none" />
+            <HousedPart part={part} onPart={setExample} className="mx-auto w-full max-w-[24rem] lg:max-w-none" />
           </li>
 
           <Step title="Build it" note="Compare the options, choose one, take the files.">
