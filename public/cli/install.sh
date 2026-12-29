@@ -12,8 +12,8 @@ main() {
             exec powershell.exe -NoProfile -ExecutionPolicy ByPass -c "irm https://ferrasage.com/cli/install.ps1 | iex" ;;
     esac
     uv_version=0.13.11 # tried with this one; see "Release" in docs/cli.md
-    sha256="c0893546e0be7e9b5e63d00588a4af207ca1d2fa3d4e69d52422eec3a311d978" # deploy/release-cli.sh fills it in
-    package="${FERRASAGE_CLI_SOURCE:-https://ferrasage.com/cli/ferrasage-0.16.1-py3-none-any.whl}" # or a file or folder, for testing: not checked
+    sha256="2f3d087dab50eae52059264df55949e50dd007024bf0c807c41b62bfdcb09153" # deploy/release-cli.sh fills it in
+    package="${FERRASAGE_CLI_SOURCE:-https://ferrasage.com/cli/ferrasage-0.16.2-py3-none-any.whl}" # or a file or folder, for testing: not checked
     case "$0" in
         */install.sh) [ -n "${FERRASAGE_CLI_SOURCE:-}" ] || [ ! -f "${0%/*}/pyproject.toml" ] || package="${0%/*}" ;; # started from the repository: install that
     esac
