@@ -6,7 +6,7 @@ Ferrasage Projects is in closed alpha, only for invited users: members sign in, 
 
 ## Agent in the Loop (AITL)
 
-An agent works with Ferrasage as a controller does in hardware-in-the-loop testing: it is inside the loop, and nothing it proposes counts until a simulation has answered it. The agent works out the spec with the user, sizes candidates and proposes the next change. Every number comes from a Ferrasage sizing or simulation, never from the agent's own estimate. The user approves each simulation, chooses an option, and only a person releases a design to manufacturing. Every iteration stays in the project.
+An agent works with Ferrasage as a controller does in hardware-in-the-loop testing: it is inside the loop, and nothing it proposes counts until a simulation has answered it. The critic is the deterministic sizing engine and the solvers, not another AI model: the agent proposes and interprets, the simulator enforces physical reality, and the agent corrects its proposal until the checks pass or says why it cannot. It never lowers a rating to get there. The agent works out the spec with the user, sizes candidates and proposes the next change. Every number comes from a Ferrasage sizing or simulation, never from the agent's own estimate. The user approves each simulation, chooses an option, and only a person releases a design to manufacturing. Every iteration stays in the project.
 
 This pairs with existing human-in-the-loop (HITL) workflows seamlessly: the user approves each run as before, or lets the agent run within set limits and steps in when something is missing or fails.
 
