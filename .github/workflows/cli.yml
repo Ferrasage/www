@@ -1,0 +1,84 @@
+# Installs the ferrasage command as people do, on each system. Only the finished package: its own tests are where its source is.
+# Before a release: deploy/release-cli.sh of the source puts the new files on a branch cli-test/VERSION, and publishes them only if this passes.
+# After it: started by hand or by that script, with the lines that people copy.
+name: CLI install
+on:
+  push:
+    branches: ["cli-test/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  package:
+    if: github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    env:
+      SITE: http://127.0.0.1:8123  # this branch in place of the website; the scripts are otherwise unchanged
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Scripts for this branch, right and with a wrong fingerprint
+        run: |
+          mkdir try
+          for file in install.sh install.ps1; do
+            sed "s|https://ferrasage.com|$SITE|g" "public/cli/$file" > "try/$file"
+            sed -E "s/(sha256 ?= ?\")[0-9a-f]{4}/\10000/" "try/$file" > "try/wrong-$file"
+            ! cmp -s "try/$file" "try/wrong-$file"
+          done
+      - name: Install (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: |
+          python3 -m http.server 8123 --bind 127.0.0.1 --directory public >/dev/null 2>&1 &
+          curl -fsS --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null "$SITE/cli/install.sh"
+          if sh < try/wrong-install.sh; then echo "a wrong package was installed"; exit 1; fi
+          sh < try/install.sh
+      - name: Install (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $server = Start-Process python -ArgumentList "-m http.server 8123 --bind 127.0.0.1 --directory public" -PassThru -WindowStyle Hidden
+          foreach ($i in 1..20) { try { Invoke-WebRequest -UseBasicParsing "$env:SITE/cli/install.ps1" | Out-Null; break } catch { Start-Sleep 1 } }
+          $refused = $false
+          try { Get-Content -Raw try/wrong-install.ps1 | Invoke-Expression } catch { $refused = "$_" -like "Stopped:*" }
+          if (-not $refused) { throw "a wrong package was not refused" }
+          Get-Content -Raw try/install.ps1 | Invoke-Expression
+          Stop-Process $server
+      - name: Use it
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          version=$(sed -nE 's/.*ferrasage-([0-9.]+)-py3-none-any.whl.*/\1/p' public/cli/install.sh | head -1)
+          [ "$(ferrasage --version | tr -d '\r')" = "ferrasage $version" ]
+          ferrasage projects --help
+          mkdir project && ferrasage skills install --dir project
+          test -f project/.claude/skills/ferrasage-design/SKILL.md
+
+  published:
+    if: github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - name: Install (macOS, Linux)
+        if: runner.os != 'Windows'
+        run: curl -fsSL https://ferrasage.com/cli/install.sh | sh
+      - name: Install (Windows, Command Prompt)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: powershell -ExecutionPolicy ByPass -c "irm https://ferrasage.com/cli/install.ps1 | iex"
+      - name: Use it
+        run: |
+          export PATH="$HOME/.local/bin:$PATH"
+          ferrasage --version
+          ferrasage projects --help
