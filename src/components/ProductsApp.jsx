@@ -28,7 +28,7 @@ export function ProductsApp({ variant }) {
             From single parts to one power product
           </Headline>
           <p data-id="products-app-time" className="mt-4 text-balance text-lg font-semibold text-section-heading">
-            Time to product: from years to <span className="text-section-accent">weeks</span>
+            Time to product: from years to <span className="text-section-accent">months</span>
           </p>
           <ul className="mt-5 space-y-3">
             {STEPS.map((step) => (
