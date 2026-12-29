@@ -4,7 +4,7 @@ import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
 // What "Pair with your agent" copies on the New project page of the online app, before anything is typed (new_project_text in agent_handoff.py there). Copy it again when it changes there.
 import HANDOFF from "../data/newProjectHandoff.md?raw";
 import { AgentPill, CopyAgentPill, PoweredByCli } from "./AgentPill";
-import { AgentText } from "./AgentText";
+import { AgentReads } from "./AgentText";
 import { AppButton } from "./AppButton";
 import { Choice } from "./Choice";
 import { ClosedAlpha } from "./ClosedAlpha";
@@ -51,7 +51,7 @@ export function ProjectsApp({ variant }) {
       id={PROJECTS_ID}
       data-id="projects-app"
       aria-labelledby="projects-app-title"
-      className="relative scroll-mt-20 overflow-hidden border-b border-section-border"
+      className="relative scroll-mt-20 border-b border-section-border"
     >
       <div
         aria-hidden="true"
@@ -95,10 +95,7 @@ export function ProjectsApp({ variant }) {
             <div data-id="projects-app-agent" className="mt-4 border-t border-section-border pt-4">
               <CopyAgentPill text={HANDOFF} data-id="projects-app-agent-copy">Pair with your agent</CopyAgentPill>
               <PoweredByCli className="mt-1.5 pl-1" />
-              <details data-id="projects-app-agent-reads" className="mt-3 rounded-xl border border-section-border transition-[border-color,box-shadow] duration-300 has-[summary:hover]:border-section-accent has-[summary:hover]:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)]">
-                <summary className="cursor-pointer rounded-xl px-3 py-1.5 text-xs text-section-text transition-colors hover:text-section-heading focus-visible:outline-2 focus-visible:outline-section-accent">What the agent reads first</summary>
-                <AgentText aria-label="What the agent reads first" className="max-h-90 rounded-b-xl border-t border-section-border px-3 py-2.5">{HANDOFF}</AgentText>
-              </details>
+              <AgentReads text={HANDOFF} data-id="projects-app-agent-reads" className="mt-3" />
               <p className="mt-2 text-pretty text-sm text-section-muted">
                 It works out the spec with you, then sizes and iterates on the design autonomously.
               </p>
