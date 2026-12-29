@@ -8,6 +8,7 @@ import { AgentText } from "./AgentText";
 import { AppButton } from "./AppButton";
 import { Choice } from "./Choice";
 import { ClosedAlpha } from "./ClosedAlpha";
+import { Headline } from "./Headline";
 import { HousedPart } from "./HousedPart";
 import { Section } from "./Section";
 
@@ -63,13 +64,10 @@ export function ProjectsApp({ variant }) {
 
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <h2
-            id="projects-app-title"
-            className="text-balance text-3xl font-bold leading-tight text-section-heading md:text-4xl"
-          >
+          <Headline id="projects-app-title" size="3xl-4xl" underlined className="text-balance">
             From one sentence to a simulated magnetic component
-          </h2>
-          <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
+          </Headline>
+          <p className="mx-auto mt-4 max-w-2xl text-pretty text-section-text">
             Describe what you need. Get up to three sized options, simulated in 2D and 3D. Change what does not fit, run it again, and take the files to build it.
           </p>
           <p data-id="projects-app-time" className="mt-4 text-balance text-lg font-semibold text-section-heading">

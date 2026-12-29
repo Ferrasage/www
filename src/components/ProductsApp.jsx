@@ -1,6 +1,7 @@
 import { AgentPill, PoweredByCli } from "./AgentPill";
 import { AppButton } from "./AppButton";
 import { ClosedAlpha } from "./ClosedAlpha";
+import { Headline } from "./Headline";
 import { ProductDrawing } from "./PartDrawing";
 import { Section } from "./Section";
 
@@ -23,10 +24,10 @@ export function ProductsApp({ variant }) {
     >
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-2 lg:gap-12">
         <div>
-          <h2 id="products-app-title" className="text-balance text-3xl font-bold leading-tight text-section-heading">
+          <Headline id="products-app-title" size="3xl" underlined className="max-w-[20.5rem] text-balance">
             From single parts to one power product
-          </h2>
-          <p data-id="products-app-time" className="mt-3 text-balance text-lg font-semibold text-section-heading">
+          </Headline>
+          <p data-id="products-app-time" className="mt-4 text-balance text-lg font-semibold text-section-heading">
             Time to product: from years to <span className="text-section-accent">weeks</span>
           </p>
           <ul className="mt-5 space-y-3">
