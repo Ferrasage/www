@@ -69,6 +69,9 @@ export function ProjectsApp({ variant }) {
           <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
             Describe what you need. Get up to three sized options, simulated in 2D and 3D. Change what does not fit, run it again, and take the files to build it.
           </p>
+          <p data-id="projects-app-time" className="mt-4 text-balance text-lg font-semibold text-section-heading">
+            Time to simulated prototype: from days or weeks to <span className="text-section-accent">minutes</span>
+          </p>
           <AppButton page="new" name="Projects" data-id="projects-app-cta" className="mt-5" />
           <ClosedAlpha data-id="projects-app-alpha" className="mt-4 justify-center" />
         </div>
@@ -87,7 +90,13 @@ export function ProjectsApp({ variant }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-sm text-section-muted">It asks for what is missing. Nothing runs until you approve.</p>
+            <p className="mt-3 text-sm text-section-muted">It asks for what is missing. No simulation runs until you approve.</p>
+            <div data-id="projects-app-agent" className="mt-4 border-t border-section-border pt-4">
+              <AgentPill>Pair with your agent</AgentPill>
+              <p className="mt-2 text-pretty text-sm text-section-muted">
+                It works out the spec with you, then sizes and iterates on the design autonomously.
+              </p>
+            </div>
           </Step>
 
           <li className="min-w-0 md:order-first md:col-span-2 lg:order-none lg:col-span-1">
