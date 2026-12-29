@@ -54,7 +54,6 @@ function HomePage() {
 
         <main className="mt-12">
           <Hero ref={heroSectionRef} onNavigate={scrollToSection} />
-          <Founder />
           <Expertise />
           <Partners />
           {(access === "granted" || shared) && (
@@ -67,6 +66,7 @@ function HomePage() {
           <Product />
           <InnovativeConcepts />
           <OurServices />
+          <Founder />
           <Contact />
           <ScrollToTop show={showScrollTop} />
         </main>
