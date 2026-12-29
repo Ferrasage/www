@@ -1,0 +1,18 @@
+/** A row of buttons, of which one is chosen. */
+export function Choice({ label, options, value, onPick }) {
+  return (
+    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          aria-pressed={option.id === value}
+          onClick={() => onPick(option.id)}
+          className="min-h-9 cursor-pointer rounded-full border border-transparent px-3 lg:px-1.5 xl:px-3 text-sm font-medium text-section-muted transition-colors hover:text-section-heading focus-visible:outline-2 focus-visible:outline-section-accent aria-pressed:border-section-accent aria-pressed:bg-section-surface aria-pressed:text-section-heading"
+        >
+          {option.name}
+        </button>
+      ))}
+    </div>
+  );
+}

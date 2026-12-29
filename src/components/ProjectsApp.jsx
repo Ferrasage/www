@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
 import { APP_URL, PROJECTS_ID } from "../data/app";
-import { PARTS as EXAMPLES } from "../data/exampleParts";
+import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
 import { AgentPill, PoweredByCli } from "./AgentPill";
+import { Choice } from "./Choice";
 import { HousedPart } from "./HousedPart";
 import { Section } from "./Section";
 
@@ -40,6 +41,7 @@ function Step({ title, note, children }) {
 /** The way into Ferrasage Projects, for people who can open the app or got the link ferrasage.com/#projects-app: what goes in, what happens, what comes out, and how to go on from there. */
 export function ProjectsApp({ variant }) {
   const [example, setExample] = useState(EXAMPLES[0].id);
+  const [view, setView] = useState(VIEWS[0].id);
   const part = EXAMPLES.find((one) => one.id === example);
   const [kind, ...settled] = part.ask;
 
@@ -111,11 +113,15 @@ export function ProjectsApp({ variant }) {
               ))}
             </ul>
             <p className="mt-3 text-sm text-section-muted">It asks for what is missing. Nothing runs until you approve.</p>
+            <div data-id="projects-app-choices" className="mt-4 space-y-1">
+              <Choice label="Example part" options={EXAMPLES} value={example} onPick={setExample} />
+              <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={setView} />
+            </div>
           </Step>
 
           <li className="min-w-0 md:order-first md:col-span-2 lg:order-none lg:col-span-1">
             <h3 className="sr-only">It is sized and simulated</h3>
-            <HousedPart part={part} onPart={setExample} className="mx-auto w-full max-w-[24rem] lg:max-w-none" />
+            <HousedPart part={part} view={view} className="mx-auto w-full max-w-[24rem] lg:max-w-none" />
           </li>
 
           <Step title="Build it" note="Compare the options, choose one, take the files.">
