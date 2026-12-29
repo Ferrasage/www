@@ -36,7 +36,7 @@ Nothing yet.
 - Known designs and their ratings: `ferrasage projects designs`
 - Once nothing is missing, which candidate to simulate first: `ferrasage projects suggest`, with the same inputs. It calculates in seconds and starts nothing
 - To try a change of your own: `ferrasage projects size`, with the same inputs and `--set INPUT=VALUE`. Every input can be set, also the core, the turns and the gap. It is calculated, not simulated
-- Values: the user's datasheets, schematics and measurements, then the user. Never guess, and never work out a value yourself, also not from another one, such as a peak current from an RMS current. What nobody knows, the command assumes: it takes the value of the closest known design or a usual one, and marks it as assumed.
+- Values: the user's datasheets, schematics and measurements, then the user. Never guess: what nobody knows, the command assumes.
 - After the start: NEXT gives the command that waits for the run. Then `ferrasage projects show JOB` has the options, checks and next steps
 
 The first command loads Ferrasage's working notes, in parts. That is not an error: run the command that it gives at the end until you get the result, and follow the notes. They are long, so leave them out of your reply.
