@@ -10,6 +10,14 @@ export const PARTS = [
     heat: { core: ["#f0a541", "#e3bd4e", "#9fc969"], copper: ["#f08a4a", "#d8492f"] },
   },
   {
+    id: "inductor",
+    name: "Inductor",
+    ask: ["Buck inductor", "350 V to 24 V", "1 kW", "150 kHz"],
+    alt: "a ring-shaped inductor with one winding of thick wire",
+    house: { long: 178, wide: 162, lid: 86 },
+    heat: { core: ["#f0b541", "#b9c65c", "#7fc97a"], copper: ["#f08a4a", "#d8492f"] },
+  },
+  {
     id: "choke",
     name: "Ring choke",
     ask: ["Common-mode choke", "525 V", "30 A", "4 mH", "100 kHz"],
@@ -31,5 +39,6 @@ export const PARTS = [
 export const VIEWS = [
   { id: "field", name: "Field" },
   { id: "current", name: "Current" },
+  { id: "losses", name: "Loss density" },
   { id: "heat", name: "Heat" },
 ];

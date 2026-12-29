@@ -42,6 +42,13 @@ const FIELD = ["#e8553d", "#f0b541", "#7fc97a", "#3f8fc4", "#2f4f9e"];
 function look(view, part) {
   if (view === "field") return { ...COPPER, stops: FIELD, inside: "#b5402e", outside: "#2b4684", insert: "#c9a13f", flux: true };
   if (view === "current") return { ...IRON, top: "#f0b541", side: "#e0563a", edge: "#6b2416", shine: "#ffe9b0" };
+  if (view === "losses") {
+    // Bright where the most power is lost: in the core of the filter, in the copper of the others.
+    const inCore = part.id === "filter";
+    const core = inCore ? ["#ffd27a", "#f0743e", "#b03a72"] : ["#a8437f", "#6d3a83", "#43306e"];
+    const copper = inCore ? ["#9a3f80", "#6d3a83"] : ["#ffd27a", "#f0743e"];
+    return { stops: core, inside: core[0], outside: core[2], insert: "#43306e", top: copper[0], side: copper[1], edge: "#2c1f4d", shine: inCore ? "#c46a9c" : "#fff0c9" };
+  }
   if (view === "heat") {
     const { core, copper } = part.heat;
     return { stops: core, inside: core[0], outside: core.at(-1), insert: "#3f8fc4", top: copper[0], side: copper[1], edge: "#6b2416", shine: "#ffd0a0" };
@@ -62,8 +69,10 @@ const skin = (c) => ({ stroke: c.edge, strokeWidth: 1.5, strokeLinejoin: "round"
 // ── Common-mode choke: a ring with two windings of ten turns ──
 const [INNER, OUTER, HIGH] = [74, 136, 58];
 const TURNS = [0, 180].flatMap((side) => Array.from({ length: 10 }, (_, i) => side + (i - 4.5) * 13));
+// An inductor: one winding of 16 turns, open at the front.
+const ONE_WINDING = Array.from({ length: 16 }, (_, i) => 90 + (i - 7.5) * 20);
 
-function Ring({ c, id }) {
+function Ring({ c, id, turns = TURNS, thick = 5, inside = 0.8 }) {
   const arc = (r, z, from, to) => Array.from({ length: 49 }, (_, i) => {
     const a = rad(from + ((to - from) * i) / 48);
     return at(r * Math.cos(a), r * Math.sin(a), z);
@@ -74,18 +83,18 @@ function Ring({ c, id }) {
     const a = rad(deg + TURN);
     const point = (r, s, z) => at(r * Math.cos(a) - s * Math.sin(a), r * Math.sin(a) + s * Math.cos(a), z);
     const face = (...corners) => path(corners.map((p) => point(...p)));
-    const [i, o, s, low, up] = [INNER - 8, OUTER + 8, 5, -5, HIGH + 6];
+    const [i, o, s, low, up] = [INNER - 8, OUTER + 8, thick, -5, HIGH + 6];
     return (
       <g key={deg}>
         {Math.sin(a) < 0 && <path d={face([o, -s, up], [o, s, up], [o, s, low], [o, -s, low])} fill={c.side} {...skin(c)} />}
-        {Math.sin(a) > 0 && <path d={face([i, -s * 0.8, up], [i, s * 0.8, up], [i, s * 0.8, low], [i, -s * 0.8, low])} fill={c.side} {...skin(c)} />}
+        {Math.sin(a) > 0 && <path d={face([i, -s * inside, up], [i, s * inside, up], [i, s * inside, low], [i, -s * inside, low])} fill={c.side} {...skin(c)} />}
         <path d={face([i, -s, up], [o, -s, up], [o, s, up], [i, s, up])} fill={c.top} {...skin(c)} />
         {c.shine && <path d={path([point(i + 4, 1.5, up), point(o - 4, 1.5, up)], true)} fill="none" stroke={c.shine} strokeWidth="1.8" strokeLinecap="round" />}
       </g>
     );
   };
   const depth = (deg) => Math.sin(rad(deg + TURN));
-  const order = [...TURNS].sort((a, b) => depth(b) - depth(a));
+  const order = [...turns].sort((a, b) => depth(b) - depth(a));
 
   return (
     <g>
@@ -195,6 +204,7 @@ function ECore({ c, id }) {
 export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   const { long, wide, lid } = part.house;
   const e = part.id === "transformer";
+  const inductor = part.id === "inductor";
   const seen = look(view, part);
   const both = (draw) => [["left", look("drawing", part)], ["right", seen]].map(([side, c]) => (
     <g key={side} clipPath={`url(#${id}-${side})`}>{draw(c)}</g>
@@ -205,7 +215,7 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   const corners = [-1, 1].flatMap((x) => [-1, 1].map((y) => ({ x, y })));
   const apart = e ? 58 : 70; // the terminals from the middle
   // The bars of the filter are their own terminals.
-  const ends = part.id === "filter" ? [] : corners;
+  const ends = part.id === "filter" ? [] : inductor ? corners.filter(({ y }) => y < 0) : corners;
   const near = ({ x, y }) => spin(x * long, y * apart)[1] < 0;
   const middle = e ? 42 : HIGH / 2;
 
@@ -219,7 +229,7 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
     );
   };
   const lead = (c) => ({ x, y }) => {
-    const a = rad(58.5); // the last turn on the ring
+    const a = rad(inductor ? 60 : 58.5); // the last turn on the ring
     const from = e ? on(x * 62, y * 78, middle) : on(x * (OUTER + 6) * Math.cos(a), y * (OUTER + 6) * Math.sin(a), middle);
     const via = e ? on(x * (long - 42), y * 88, middle) : on(x * (long - 40), y * 112, middle);
     const d = `M${from.join(" ")}Q${via.join(" ")} ${on(x * (long - 8), y * apart, middle).join(" ")}`;
@@ -240,7 +250,7 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
       </g>
     );
   };
-  const inFront = e ? ({ y }) => y < 0 : near;
+  const inFront = e || inductor ? ({ y }) => y < 0 : near;
   // A soft reflection: a slanted band over the lid.
   const shine = [[-long + 34, wide], [-long + 100, wide], [long - 110, -wide], [long - 176, -wide]];
   const stops = seen.stops ?? [];
@@ -272,6 +282,7 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
           {ends.filter((end) => !inFront(end)).map(lead(c))}
           {part.id === "choke" && <Ring c={c} id={id} />}
           {part.id === "filter" && <Oval c={c} lid={lid} />}
+          {inductor && <Ring c={c} id={id} turns={ONE_WINDING} thick={8} inside={1} />}
           {e && <ECore c={c} id={id} />}
           {ends.filter(inFront).map(lead(c))}
         </>
