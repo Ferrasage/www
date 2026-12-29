@@ -98,10 +98,10 @@ export function ProjectsApp({ variant }) {
               <AgentReads text={HANDOFF} data-id="projects-app-agent-reads" className="mt-3" />
               <p data-id="projects-app-ail" className="mt-2 text-pretty text-sm text-section-muted">
                 <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
-                It works out the spec with you, then sizes and iterates autonomously. In a cloud chat without the Ferrasage command, you are the
-                bridge: you paste the inputs and approve each step. With the command installed, the agent runs
+                With the Ferrasage command, it works out the spec with you, then sizes and iterates autonomously: it runs
                 {" "}<code>ferrasage projects size</code> and <code>ferrasage compare</code> itself, reads the simulation's findings and starts the
-                next run. You move from carrying results back and forth to supervising the design loop, and review the designs it ends with.
+                next run. You supervise the design loop and review the designs it ends with. Without the command, in a cloud chat, it prepares
+                the inputs and a link, and you carry each step and approve.
               </p>
             </div>
           </Step>

@@ -8,7 +8,7 @@ import { Section } from "./Section";
 const STEPS = [
   { name: "Pick your projects", note: "The option you selected in each one goes in, or else the recommended one." },
   { name: "See if they fit", note: "All parts in 3D, in a case sized around them." },
-  { name: "Know what is left", note: "One path to production for the whole product, and a handoff that keeps your agent in the loop." },
+  { name: "Know what is left", note: "One path to production for the whole product, and a handoff for your AI agent." },
 ];
 const PARTS = ["Mains filter", "2 PFC inductors", "Transformer"];
 
