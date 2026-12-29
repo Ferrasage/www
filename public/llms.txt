@@ -4,9 +4,11 @@
 
 Ferrasage Projects is in closed alpha, only for invited users: members sign in, and guests open the share link they were given. An agent can prepare the inputs without access. Never ask for the share link in a chat. A person checks the inputs and approves each simulation in the app.
 
-## Agent in the Loop (AIL)
+## Agent in the Loop (AITL)
 
 An agent works with Ferrasage as a controller does in hardware-in-the-loop testing: it is inside the loop, and nothing it proposes counts until a simulation has answered it. The agent works out the spec with the user, sizes candidates and proposes the next change. Every number comes from a Ferrasage sizing or simulation, never from the agent's own estimate. The user approves each simulation, chooses an option, and only a person releases a design to manufacturing. Every iteration stays in the project.
+
+This pairs with existing human-in-the-loop (HITL) workflows seamlessly: the user approves each run as before, or lets the agent run within set limits and steps in when something is missing or fails.
 
 ## Design a part with an AI agent
 

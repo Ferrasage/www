@@ -97,7 +97,7 @@ export function ProjectsApp({ variant }) {
               <PoweredByCli className="mt-1.5 pl-1" />
               <AgentReads text={HANDOFF} data-id="projects-app-agent-reads" className="mt-3" />
               <p data-id="projects-app-ail" className="mt-2 text-pretty text-sm text-section-muted">
-                <strong className="font-semibold text-section-heading">Agent in the Loop (AIL).</strong>{" "}
+                <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
                 It works out the spec with you, then sizes and iterates. Each step is checked in simulation, and you approve each run.
               </p>
             </div>

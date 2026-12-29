@@ -24,9 +24,11 @@ export function IterateApp({ variant }) {
             Change an input yourself, or let your agent propose one. You approve each new run, and every iteration stays in the project.
           </p>
           <p data-id="iterate-app-ail" className="mt-3 text-pretty text-sm text-section-muted">
-            <strong className="font-semibold text-section-heading">Agent in the Loop (AIL).</strong>{" "}
+            <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
             Hardware-in-the-loop tests a controller against a simulated plant before anything is built. Here the agent is in the loop: it proposes a
-            change, the 2D and 3D solvers say what the physics does, and you decide. Every number comes from a solver, never from the agent.
+            change, the 2D and 3D solvers say what the physics does, and you decide. It pairs with your human-in-the-loop (HITL) workflow seamlessly:
+            approve each run as before, or let the agent run within set limits and step in when something is missing or fails. Every number comes
+            from a solver, never from the agent.
           </p>
         </div>
         <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch" aria-label="An example with three iterations, up to release to manufacturing (RTM)">
