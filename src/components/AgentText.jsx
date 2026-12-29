@@ -40,10 +40,10 @@ export function AgentReads({ text, className = "", ...props }) {
   return (
     <details
       ref={box}
-      className={`relative rounded-xl border border-section-border transition-[border-color,box-shadow] duration-300 open:z-20 open:rounded-b-none has-[summary:hover]:border-section-accent has-[summary:hover]:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] ${className}`}
+      className={`relative rounded-xl border border-section-border transition-[border-color,box-shadow] duration-300 open:z-20 open:rounded-b-none has-[summary:hover]:border-section-accent has-[summary:hover]:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] has-[summary:focus-visible]:border-section-accent has-[summary:focus-visible]:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] ${className}`}
       {...props}
     >
-      <summary className="cursor-pointer rounded-xl px-3 py-1.5 text-xs text-section-text transition-colors hover:text-section-heading focus-visible:outline-2 focus-visible:outline-section-accent">
+      <summary className="cursor-pointer rounded-xl px-3 py-1.5 text-xs text-section-text transition-colors outline-none hover:text-section-heading focus-visible:text-section-heading">
         What the agent reads first
       </summary>
       <AgentText aria-label="What the agent reads first" className="absolute -inset-x-px top-full max-h-72 rounded-b-xl border border-section-border px-3 py-2.5 shadow-2xl shadow-black/60">

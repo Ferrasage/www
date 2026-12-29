@@ -14,7 +14,7 @@ const CIRCLE =
   "-ml-2 grid size-7 shrink-0 place-items-center overflow-hidden rounded-full border border-section-border bg-section-surface first:ml-0";
 
 const PILL =
-  "inline-flex max-w-full items-center gap-2.5 rounded-full border border-section-accent/60 bg-section-bg py-1 pl-1 pr-4 text-sm font-medium text-section-heading transition-[background-color,border-color,box-shadow] duration-300 hover:border-section-accent hover:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)]";
+  "inline-flex max-w-full items-center gap-2.5 rounded-full border border-section-accent/60 bg-section-bg py-1 pl-1 pr-4 text-sm font-medium text-section-heading transition-[background-color,border-color,box-shadow] duration-300 hover:border-section-accent hover:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] outline-none focus-visible:border-section-accent focus-visible:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)]";
 
 /** In a narrow column, logos that do not fit wrap out of sight, so that the label stays whole. */
 function Logos() {
@@ -36,10 +36,7 @@ function Logos() {
 
 export function AgentPill({ children, className = "" }) {
   return (
-    <span
-      tabIndex={0}
-      className={`${PILL} outline-none focus-visible:border-section-accent focus-visible:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] ${className}`}
-    >
+    <span tabIndex={0} className={`${PILL} ${className}`}>
       <Logos />
       <span className="shrink-0 whitespace-nowrap">{children}</span>
     </span>
@@ -69,7 +66,7 @@ export function CopyAgentPill({ children, text, className = "", ...props }) {
     <button
       type="button"
       onClick={async () => setCopied(await copy(text))}
-      className={`${PILL} cursor-pointer hover:bg-section-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-section-accent ${className}`}
+      className={`${PILL} cursor-pointer hover:bg-section-surface ${className}`}
       {...props}
     >
       <Logos />
