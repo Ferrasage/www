@@ -96,7 +96,7 @@ export function Curve({ id, names, points }) {
           {names.map((name, n) => <circle key={name} cx={px(shown[0])} cy={py(shown[n + 1])} r="4.5" fill={LINES[n].stroke} stroke="var(--section-bg)" strokeWidth="2" />)}
         </svg>
       </div>
-      <p className="mt-1 text-sm text-section-muted">Calculated in a real run. In your files: {file}</p>
+      <p className="mt-2 border-l-2 border-section-accent/60 pl-2.5 text-xs text-section-muted">Calculated in a real run. In your files: {file}</p>
     </figure>
   );
 }

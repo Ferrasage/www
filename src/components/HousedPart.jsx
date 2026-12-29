@@ -41,7 +41,7 @@ export function HousedPart({ part, view, onView, className = "" }) {
       {mode === "curves" ? (
         <>
           <Curve key={part.id + curve.id} {...curve} />
-          <Choice label="Curve" options={curves} value={curve.id} onPick={(picked) => setSecond(picked === curves[1].id)} className="mt-1 justify-center" />
+          <Choice label="Curve" options={curves} value={curve.id} onPick={(picked) => setSecond(picked === curves[1].id)} className="mt-2 justify-center" />
         </>
       ) : (
         <>
@@ -75,7 +75,7 @@ export function HousedPart({ part, view, onView, className = "" }) {
               </g>
             </g>
           </svg>
-          <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={onView} className="mt-1 justify-center" />
+          <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={onView} className="mt-2 justify-center" />
         </>
       )}
     </div>
