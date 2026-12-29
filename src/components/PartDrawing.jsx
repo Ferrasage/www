@@ -298,9 +298,6 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
       <g clipPath={`url(#${id}-lid)`}>
         <path d={path(shine.map(([x, y]) => on(x, y, lid)))} fill="#fff" fillOpacity="0.055" />
       </g>
-      {corners.map(({ x, y }) => (
-        <ellipse key={`${x}${y}`} {...disc(x * (long - 23), y * (wide - 23), lid, 6)} fill="var(--section-surface)" stroke={glass} strokeOpacity="0.8" />
-      ))}
       {both((c) => (
         <>
           {ends.filter(near).map(terminal(c))}
