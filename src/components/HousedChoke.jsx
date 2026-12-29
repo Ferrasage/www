@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { memo, useId, useState } from "react";
 
 // One ring choke in a see-through housing, drawn from its geometry. An illustration, not a design.
 // x: right, y: away from the viewer, z: up. The camera only tilts; the part and its housing turn by TURN.
@@ -77,9 +77,8 @@ function Ring({ look, at, id }) {
   );
 }
 
-/** Drawn on the left as it is sized, on the right as it is simulated. */
-export function HousedChoke({ className = "" }) {
-  const id = useId().replace(/:/g, "");
+/** The part twice, as a drawing and with its field. The clip paths `ID-left` and `ID-right` say how much of each is seen. */
+const Picture = memo(function Picture({ id }) {
   const [sin, cos] = [Math.sin(rad(TILT)), Math.cos(rad(TILT))];
   const at = (x, y, z) => [x, -(y * sin + z * cos)];
   const [ct, st] = [Math.cos(rad(TURN)), Math.sin(rad(TURN))];
@@ -101,9 +100,12 @@ export function HousedChoke({ className = "" }) {
 
   const ends = [-1, 1].flatMap((x) => [-1, 1].map((y) => ({ x, y })));
   const near = ({ x, y }) => spin(x * LONG, y * 70)[1] < 0;
-  const metal = (x) => LOOKS[x < 0 ? "drawing" : "field"]; // drawn like the half they belong to
-  const terminal = ({ x, y }) => {
-    const { top, edge } = metal(x);
+  // Everything of the part itself, once in each look.
+  const both = (draw) => [["left", "drawing"], ["right", "field"]].map(([side, look]) => (
+    <g key={side} clipPath={`url(#${id}-${side})`}>{draw(look)}</g>
+  ));
+  const terminal = (look) => ({ x, y }) => {
+    const { top, edge } = LOOKS[look];
     const corner = (dx, dy) => on(x * (LONG + dx), y * 70 + dy, HIGH / 2);
     return (
       <g key={`${x}${y}`}>
@@ -112,8 +114,8 @@ export function HousedChoke({ className = "" }) {
       </g>
     );
   };
-  const lead = ({ x, y }) => {
-    const { top, edge } = metal(x);
+  const lead = (look) => ({ x, y }) => {
+    const { top, edge } = LOOKS[look];
     const a = rad(52);
     const from = on(x * (OUTER + 6) * Math.cos(a), y * (OUTER + 6) * Math.sin(a), HIGH / 2);
     const via = on(x * (LONG - 40), y * 112, HIGH / 2);
@@ -139,15 +141,9 @@ export function HousedChoke({ className = "" }) {
 
   // A soft reflection: a slanted band over the lid.
   const shine = [[-LONG + 34, WIDE], [-LONG + 100, WIDE], [LONG - 110, -WIDE], [LONG - 176, -WIDE]];
-  const shape = { left: { x: -400 }, right: { x: 0 } };
 
   return (
-    <svg
-      viewBox="-250 -252 500 402"
-      role="img"
-      aria-label="Illustration: a ring-shaped choke with two windings in a see-through housing. The left half is a drawing, the right half a map of the magnetic field."
-      className={className}
-    >
+    <>
       <defs>
         {/* In a ring core the field falls with 1/r: strongest at the inside. */}
         <radialGradient id={`${id}-field`} gradientUnits="userSpaceOnUse" cx="0" cy="0" r={OUTER} gradientTransform={`translate(0 ${-HIGH * cos}) scale(1 ${sin})`}>
@@ -161,9 +157,6 @@ export function HousedChoke({ className = "" }) {
           <stop offset="0" stopColor={glass} stopOpacity="0.2" />
           <stop offset="1" stopColor={glass} stopOpacity="0.05" />
         </linearGradient>
-        {Object.entries(shape).map(([side, rect]) => (
-          <clipPath key={side} id={`${id}-${side}`}><rect y="-400" width="400" height="800" {...rect} /></clipPath>
-        ))}
         <clipPath id={`${id}-lid`}><path d={path(line(walls, LID))} /></clipPath>
       </defs>
 
@@ -171,16 +164,18 @@ export function HousedChoke({ className = "" }) {
           {ends.map(foot)}
           <path d={path(line(walls, FLOOR))} fill={glass} fillOpacity="0.1" stroke={glass} strokeOpacity="0.35" />
           <path d={sheet(back)} fill={glass} fillOpacity="0.05" />
-          {ends.filter((e) => !near(e)).map(terminal)}
-          {ends.filter((e) => !near(e)).map(lead)}
       </g>
 
-      {[["left", "drawing"], ["right", "field"]].map(([side, look]) => (
-        <g key={side} clipPath={`url(#${id}-${side})`}><Ring look={look} at={at} id={id} /></g>
+      {both((look) => (
+        <>
+          {ends.filter((e) => !near(e)).map(terminal(look))}
+          {ends.filter((e) => !near(e)).map(lead(look))}
+          <Ring look={look} at={at} id={id} />
+          {ends.filter(near).map(lead(look))}
+        </>
       ))}
 
       <g>
-          {ends.filter(near).map(lead)}
           <path d={sheet(front)} fill={`url(#${id}-wall)`} />
           {[front[0], front.at(-1)].map((p, i) => (
             <path key={i} d={path([on(p.x, p.y, LID), on(p.x, p.y, FLOOR)], true)} stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
@@ -194,13 +189,63 @@ export function HousedChoke({ className = "" }) {
           {ends.map(({ x, y }) => (
             <ellipse key={`${x}${y}`} {...disc(x * (LONG - 23), y * (WIDE - 23), LID, 6)} fill="var(--section-surface)" stroke={glass} strokeOpacity="0.8" />
           ))}
-          {ends.filter(near).map(terminal)}
       </g>
+      {both((look) => ends.filter(near).map(terminal(look)))}
+    </>
+  );
+});
 
-      <path d="M0 -246V146" stroke="var(--section-accent)" strokeWidth="1.5" />
-      <g fill="var(--section-text)" fontSize="17" fontWeight="600">
-        <text x="-14" y="-232" textAnchor="end">Sized</text>
-        <text x="14" y="-232">Simulated</text>
+const LEFT = -250;
+const ACROSS = 500;
+const KEYS = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -100, End: 100 };
+
+/** Left of the line as it is sized, right of it as it is simulated. The line starts in the middle and follows the pointer, a finger or the arrow keys. */
+export function HousedChoke({ className = "" }) {
+  const id = useId().replace(/:/g, "");
+  const [share, setShare] = useState(50); // of the width that is shown as sized, in percent
+  const x = LEFT + (share / 100) * ACROSS;
+  const put = (percent) => setShare(Math.round(Math.min(97, Math.max(3, percent)) * 10) / 10);
+  const follow = (event) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    put(((event.clientX - box.left) / box.width) * 100);
+  };
+  const press = (event) => {
+    const step = KEYS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    put(share + step);
+  };
+
+  return (
+    <svg
+      viewBox={`${LEFT} -252 ${ACROSS} 402`}
+      role="slider"
+      tabIndex={0}
+      aria-label="Illustration of a ring-shaped choke in a see-through housing: how much is shown as sized, and how much as simulated"
+      aria-valuemin={3}
+      aria-valuemax={97}
+      aria-valuenow={Math.round(share)}
+      aria-valuetext={`${Math.round(share)}% sized, ${100 - Math.round(share)}% simulated`}
+      onPointerDown={follow}
+      onPointerMove={follow}
+      onKeyDown={press}
+      data-id="projects-app-choke"
+      className={`cursor-ew-resize touch-pan-y select-none rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-section-accent ${className}`}
+    >
+      <defs>
+        <clipPath id={`${id}-left`}><rect x="-400" y="-400" width={400 + x} height="800" /></clipPath>
+        <clipPath id={`${id}-right`}><rect x={x} y="-400" width={400 - x} height="800" /></clipPath>
+      </defs>
+      <Picture id={id} />
+      <g transform={`translate(${x} 0)`}>
+        <path d="M0 -246V146" stroke="var(--section-accent)" strokeWidth="1.5" />
+        <circle cy="132" r="13" fill="var(--section-bg)" stroke="var(--section-accent)" strokeWidth="1.5" />
+        <path d="m-3 127-5 5 5 5M3 127l5 5-5 5" fill="none" stroke="var(--section-accent)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        {/* A name goes when there is no room left for it. */}
+        <g fill="var(--section-text)" fontSize="17" fontWeight="600" className="*:transition-opacity">
+          <text x="-14" y="-232" textAnchor="end" opacity={x < LEFT + 70 ? 0 : 1}>Sized</text>
+          <text x="14" y="-232" opacity={x > LEFT + ACROSS - 115 ? 0 : 1}>Simulated</text>
+        </g>
       </g>
     </svg>
   );
