@@ -23,13 +23,6 @@ const FILES = [
   { name: "Handoff", agent: "For your AI agent", icon: "M5 12h13m-5-5 5 5-5 5" },
 ];
 
-const ITERATIONS = [
-  { name: "Iteration 1", change: "Your first inputs" },
-  { name: "Iteration 2", change: "One input changed" },
-  { name: "Iteration 3", change: "The one you build" },
-  { name: "RTM", change: "Released to manufacturing" },
-];
-
 function Step({ title, note, children }) {
   return (
     <li className="min-w-0">
@@ -136,36 +129,6 @@ export function ProjectsApp({ variant }) {
               </li>
             ))}
           </ul>
-        </div>
-
-        <div
-          data-id="projects-app-iterate"
-          className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-5 border-t border-section-border pt-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-10"
-        >
-          <div>
-            <h3 className="text-lg font-bold text-section-heading">Iterate until it fits</h3>
-            <p className="mt-1 text-pretty text-sm text-section-muted">
-              Change an input yourself, or let your agent propose one. You approve each new run, and every iteration stays in the project.
-            </p>
-          </div>
-          <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch" aria-label="An example with three iterations, up to release to manufacturing (RTM)">
-            {ITERATIONS.map((step, i) => {
-              const last = i === ITERATIONS.length - 1;
-              return (
-                <li key={step.name} className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row sm:items-center">
-                  <span className={`min-w-0 flex-1 self-stretch rounded-xl border px-4 py-2.5 ${last ? "border-section-accent bg-section-surface" : "border-section-border"}`}>
-                    <span className="block font-semibold text-section-heading">{step.name}</span>
-                    <span className="block text-sm text-section-muted">{step.change}</span>
-                  </span>
-                  {!last && (
-                    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 rotate-90 self-center fill-none stroke-section-accent stroke-[1.6] sm:rotate-0" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h13m-5-5 5 5-5 5" />
-                    </svg>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
         </div>
       </div>
     </Section>

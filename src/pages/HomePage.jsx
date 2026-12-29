@@ -10,6 +10,7 @@ import {
   OurServices,
   ProjectsApp,
   ProductsApp,
+  IterateApp,
   Product,
   InnovativeConcepts,
   Founder,
@@ -60,6 +61,7 @@ function HomePage() {
             <>
               <ProjectsApp />
               <ProductsApp />
+              <IterateApp />
             </>
           )}
           <Product />
