@@ -64,7 +64,7 @@ export function ProjectsApp({ variant }) {
 
       <div className="relative mx-auto max-w-6xl">
         <div className="mx-auto max-w-3xl text-center">
-          <Headline id="projects-app-title" size="3xl-4xl" underlined className="text-balance">
+          <Headline id="projects-app-title" size="3xl-4xl" underlined className="max-w-lg text-balance md:max-w-[38.5rem]">
             From one sentence to a simulated magnetic component
           </Headline>
           <p className="mx-auto mt-4 max-w-2xl text-pretty text-section-text">
@@ -95,8 +95,8 @@ export function ProjectsApp({ variant }) {
             <div data-id="projects-app-agent" className="mt-4 border-t border-section-border pt-4">
               <CopyAgentPill text={HANDOFF} data-id="projects-app-agent-copy">Pair with your agent</CopyAgentPill>
               <PoweredByCli className="mt-1.5 pl-1" />
-              <details data-id="projects-app-agent-reads" className="mt-3 rounded-xl border border-section-border text-sm">
-                <summary className="cursor-pointer px-3 py-2 text-section-text hover:text-section-heading">What the agent reads first</summary>
+              <details data-id="projects-app-agent-reads" className="mt-3 rounded-xl border border-section-border transition-[border-color,box-shadow] duration-300 has-[summary:hover]:border-section-accent has-[summary:hover]:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)]">
+                <summary className="cursor-pointer rounded-xl px-3 py-1.5 text-xs text-section-text transition-colors hover:text-section-heading focus-visible:outline-2 focus-visible:outline-section-accent">What the agent reads first</summary>
                 <AgentText aria-label="What the agent reads first" className="max-h-90 rounded-b-xl border-t border-section-border px-3 py-2.5">{HANDOFF}</AgentText>
               </details>
               <p className="mt-2 text-pretty text-sm text-section-muted">

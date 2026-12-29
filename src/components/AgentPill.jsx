@@ -14,11 +14,12 @@ const CIRCLE =
   "-ml-2 grid size-7 shrink-0 place-items-center overflow-hidden rounded-full border border-section-border bg-section-surface first:ml-0";
 
 const PILL =
-  "inline-flex max-w-full items-center gap-2.5 rounded-full border border-section-accent/60 bg-section-bg py-1 pl-1 pr-4 text-sm font-medium text-section-heading";
+  "inline-flex max-w-full items-center gap-2.5 rounded-full border border-section-accent/60 bg-section-bg py-1 pl-1 pr-4 text-sm font-medium text-section-heading transition-[background-color,border-color,box-shadow] duration-300 hover:border-section-accent hover:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)]";
 
-function Logos({ className = "" }) {
+/** In a narrow column, logos that do not fit wrap out of sight, so that the label stays whole. */
+function Logos() {
   return (
-    <span aria-hidden="true" className={`flex ${className}`}>
+    <span aria-hidden="true" className="flex h-7 min-w-0 flex-wrap overflow-hidden">
       {LOGOS.map((logo) => (
         <span key={logo.id} className={CIRCLE}>
           <svg viewBox="0 0 24 24" className="size-4 fill-section-text">
@@ -37,7 +38,7 @@ export function AgentPill({ children, className = "" }) {
   return (
     <span className={`${PILL} ${className}`}>
       <Logos />
-      <span className="whitespace-nowrap">{children}</span>
+      <span className="shrink-0 whitespace-nowrap">{children}</span>
     </span>
   );
 }
@@ -51,7 +52,7 @@ async function copy(text) {
   }
 }
 
-/** The same pill as a button that copies `text`. In a narrow column, logos that do not fit wrap out of sight. Any other prop (data-id, …) goes to the button. */
+/** The same pill as a button that copies `text`. Any other prop (data-id, …) goes to the button. */
 export function CopyAgentPill({ children, text, className = "", ...props }) {
   const [copied, setCopied] = useState(null); // null: not pressed, or a while ago
 
@@ -65,10 +66,10 @@ export function CopyAgentPill({ children, text, className = "", ...props }) {
     <button
       type="button"
       onClick={async () => setCopied(await copy(text))}
-      className={`${PILL} cursor-pointer transition-colors hover:border-section-accent hover:bg-section-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-section-accent ${className}`}
+      className={`${PILL} cursor-pointer hover:bg-section-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-section-accent ${className}`}
       {...props}
     >
-      <Logos className="h-7 min-w-0 flex-wrap overflow-hidden" />
+      <Logos />
       <span aria-live="polite" className="shrink-0 whitespace-nowrap">
         {copied === null ? children : copied ? "Copied, paste it" : "Could not copy"}
       </span>
