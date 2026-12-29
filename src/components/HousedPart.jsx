@@ -12,7 +12,14 @@ const MODES = [
   { id: "curves", name: "Curves" },
 ];
 const CURVE_NAMES = { impedance: "Impedance", current: "Waveform", damping: "Noise" };
+const NOTES = {
+  impedance: "Calculated in a real run. In your files: curves and .s2p",
+  damping: "Calculated in a real run. In your files: curves and .s2p",
+  current: "As a real run used it. In your files: time and value, .txt",
+};
 const KEYS = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -100, End: 100 };
+
+const Note = ({ children }) => <p className="mt-2 border-l-2 border-section-accent/60 pl-2 text-[11px] leading-4 text-section-muted">{children}</p>;
 
 /** An example part, as a picture or as its curves. The picture shows it in its housing: left of the line as it is sized, right of it as it is simulated. The line starts in the middle and follows the pointer, a finger or the arrow keys. */
 export function HousedPart({ part, view, onView, className = "" }) {
@@ -41,6 +48,7 @@ export function HousedPart({ part, view, onView, className = "" }) {
       {mode === "curves" ? (
         <>
           <Curve key={part.id + curve.id} {...curve} />
+          <Note>{NOTES[curve.id]}</Note>
           <Choice label="Curve" options={curves} value={curve.id} onPick={(picked) => setSecond(picked === curves[1].id)} className="mt-2 justify-center" />
         </>
       ) : (
@@ -75,6 +83,7 @@ export function HousedPart({ part, view, onView, className = "" }) {
               </g>
             </g>
           </svg>
+          <Note>Illustration. A real run shows the fields in 2D and 3D.</Note>
           <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={onView} className="mt-2 justify-center" />
         </>
       )}

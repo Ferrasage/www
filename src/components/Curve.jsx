@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 const round = (n) => Number(n.toPrecision(3)).toLocaleString("en-US");
 const scaled = (n, unit) => (n >= 1e6 ? `${round(n / 1e6)} M${unit}` : n >= 1e3 ? `${round(n / 1e3)} k${unit}` : `${round(n)} ${unit}`);
 const hz = (n) => scaled(n, "Hz");
 
 const KINDS = {
-  impedance: { title: "Impedance over frequency", file: "curves and .s2p", x: hz, y: (n) => scaled(n, "Ω"), logX: true, logY: true },
-  damping: { title: "Noise it blocks", file: "curves and .s2p", x: hz, y: (n) => `${round(n)} dB`, logX: true, start: 1e6 },
-  current: { title: "Current waveform", file: "time and value, .txt", x: (n) => `${round(n)} µs`, y: (n) => `${round(n)} A` },
+  impedance: { title: "Impedance over frequency", x: hz, y: (n) => scaled(n, "Ω"), logX: true, logY: true },
+  damping: { title: "Noise it blocks", x: hz, y: (n) => `${round(n)} dB`, logX: true, start: 1e6 },
+  current: { title: "Current waveform", x: (n) => `${round(n)} µs`, y: (n) => `${round(n)} A` },
 };
 const LINES = [{ stroke: "var(--section-accent)" }, { stroke: "var(--section-text)", strokeDasharray: "5 4" }];
 const EDGE = { left: 52, right: 14, top: 8, bottom: 22 };
@@ -24,7 +24,7 @@ function ticks([from, to], log) {
 
 /** One curve, in the same space as the picture of the part. */
 export function Curve({ id, names, points }) {
-  const { title, file, x, y, logX, logY, start } = KINDS[id];
+  const { title, x, y, logX, logY, start } = KINDS[id];
   const box = useRef(null);
   const [[wide, tall], setSize] = useState([440, 270]);
   const [at, setAt] = useState(null);
@@ -57,15 +57,19 @@ export function Curve({ id, names, points }) {
     <figure data-id="projects-app-curve" className="flex aspect-[500/402] w-full min-w-0 flex-col">
       <figcaption>
         <span className="flex items-baseline justify-between gap-x-3">
-          <span className="font-semibold text-section-heading">{title}</span>
-          <span className="whitespace-nowrap text-sm tabular-nums text-section-muted">at {x(shown[0])}</span>
+          <span className="text-sm font-semibold text-section-heading">{title}</span>
+          <span className="whitespace-nowrap text-xs tabular-nums text-section-muted">at {x(shown[0])}</span>
         </span>
-        <span className="mt-0.5 flex flex-wrap gap-x-4 text-sm tabular-nums text-section-text">
+        {/* A row each, and always room for two: the chart below must not move when the values change. */}
+        <span className="mt-0.5 grid h-8 auto-rows-[1rem] grid-cols-[max-content_1fr] gap-x-2 text-xs leading-4 tabular-nums text-section-text">
           {names.map((name, n) => (
-            <span key={name} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+            <Fragment key={name}>
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
               <svg width="16" height="4" aria-hidden="true"><path d="M0 2H16" {...LINES[n]} strokeWidth="2" /></svg>
-              {name} <span className="font-semibold">{y(shown[n + 1])}</span>
-            </span>
+              {name}
+              </span>
+              <span className="whitespace-nowrap font-semibold">{y(shown[n + 1])}</span>
+            </Fragment>
           ))}
         </span>
       </figcaption>
@@ -80,7 +84,7 @@ export function Curve({ id, names, points }) {
           onPointerDown={follow}
           onPointerLeave={() => setAt(null)}
         >
-          <g fontSize="12" fill="var(--section-muted)">
+          <g fontSize="11" fill="var(--section-muted)">
             {ticks(yRange, logY).map((v) => (
               <g key={v}>
                 <path d={`M${EDGE.left} ${py(v)}H${wide - EDGE.right}`} stroke={v === 0 ? "var(--section-divider)" : "var(--section-border)"} />
@@ -96,7 +100,6 @@ export function Curve({ id, names, points }) {
           {names.map((name, n) => <circle key={name} cx={px(shown[0])} cy={py(shown[n + 1])} r="4.5" fill={LINES[n].stroke} stroke="var(--section-bg)" strokeWidth="2" />)}
         </svg>
       </div>
-      <p className="mt-2 border-l-2 border-section-accent/60 pl-2.5 text-xs text-section-muted">Calculated in a real run. In your files: {file}</p>
     </figure>
   );
 }
