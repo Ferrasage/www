@@ -6,7 +6,7 @@ import { Section } from "./Section";
 const CARD_INDEX = 0;
 
 const expertiseText =
-  "Ferrasage as an advanced magnetics and electrification architecture company born from deep automotive engineering roots. We combine technological expertise in the development of magnetics and system architecture that enables the deployment of green energies and the creation of an independent energy infrastructure.";
+  "Ferrasage is an advanced magnetics and electrification architecture company born from deep automotive engineering roots, where hardware-in-the-loop testing is standard practice. We bring that discipline to design as Agent in the Loop (AIL): an AI agent inside the simulation loop, with an engineer approving every run. We combine technological expertise in the development of magnetics and system architecture that enables the deployment of green energies and the creation of an independent energy infrastructure.";
 
 export function Expertise({ variant }) {
   const cardRef = useRef(null);

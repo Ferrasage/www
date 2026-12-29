@@ -96,8 +96,9 @@ export function ProjectsApp({ variant }) {
               <CopyAgentPill text={HANDOFF} data-id="projects-app-agent-copy">Pair with your agent</CopyAgentPill>
               <PoweredByCli className="mt-1.5 pl-1" />
               <AgentReads text={HANDOFF} data-id="projects-app-agent-reads" className="mt-3" />
-              <p className="mt-2 text-pretty text-sm text-section-muted">
-                It works out the spec with you, then sizes and iterates on the design autonomously.
+              <p data-id="projects-app-ail" className="mt-2 text-pretty text-sm text-section-muted">
+                <strong className="font-semibold text-section-heading">Agent in the Loop (AIL).</strong>{" "}
+                It works out the spec with you, then sizes and iterates. Each step is checked in simulation, and you approve each run.
               </p>
             </div>
           </Step>

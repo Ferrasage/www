@@ -4,6 +4,10 @@
 
 Ferrasage Projects is in closed alpha, only for invited users: members sign in, and guests open the share link they were given. An agent can prepare the inputs without access. Never ask for the share link in a chat. A person checks the inputs and approves each simulation in the app.
 
+## Agent in the Loop (AIL)
+
+An agent works with Ferrasage as a controller does in hardware-in-the-loop testing: it is inside the loop, and nothing it proposes counts until a simulation has answered it. The agent works out the spec with the user, sizes candidates and proposes the next change. Every number comes from a Ferrasage sizing or simulation, never from the agent's own estimate. The user approves each simulation, chooses an option, and only a person releases a design to manufacturing. Every iteration stays in the project.
+
 ## Design a part with an AI agent
 
 - [Without the command](https://ferrasage.com/cli/cli-less/llms.txt): for agents that cannot run the `ferrasage` command, such as many in the cloud. Work out the inputs with the user, and make a link that opens the app filled in
