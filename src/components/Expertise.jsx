@@ -6,7 +6,7 @@ import { Section } from "./Section";
 const CARD_INDEX = 0;
 
 const expertiseText =
-  "Ferrasage is an Agent in the Loop (AITL) magnetics and electrification architecture company born from deep automotive engineering roots, where hardware-in-the-loop testing is standard practice. Our AI agent works inside the design loop with the engineer: it proposes, the 2D and 3D simulations answer, and the engineer approves every run. It pairs with the human-in-the-loop (HITL) workflow a team already has seamlessly. We combine technological expertise in the development of magnetics and system architecture that enables the deployment of green energies and the creation of an independent energy infrastructure.";
+  "Ferrasage as an advanced magnetics and electrification architecture company born from deep automotive engineering roots. We combine technological expertise in the development of magnetics and system architecture that enables the deployment of green energies and the creation of an independent energy infrastructure.";
 
 export function Expertise({ variant }) {
   const cardRef = useRef(null);
