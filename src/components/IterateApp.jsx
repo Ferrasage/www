@@ -25,11 +25,11 @@ export function IterateApp({ variant }) {
           </p>
           <p data-id="iterate-app-ail" className="mt-3 text-pretty text-sm text-section-muted">
             <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
-            Hardware-in-the-loop tests a controller against a simulated plant before anything is built. With the Ferrasage command, the agent
-            is in the loop for the prototype, from the spec to the simulation: it proposes a change, the 2D and 3D solvers say what the physics
-            does, and it corrects its proposal until the checks pass or says why it cannot. The critic is a deterministic engine, not another AI
-            model. It fits your human-in-the-loop (HITL) workflow seamlessly: the approval on the page stays, and you step in when something is
-            missing or fails. Every number comes from a solver, never from the agent.
+            Hardware-in-the-loop tests a controller against a simulated plant before anything is built. Ferrasage is the agent in the loop. With
+            the Ferrasage command, it works from the spec to the simulation: it proposes a change, its engine sizes it and the 2D and 3D
+            solvers say what the physics does, and it corrects its proposal until the checks pass or says why it cannot. The critic is a
+            deterministic engine, not another AI model. It fits your human-in-the-loop (HITL) workflow seamlessly: the approval on the page
+            stays, and you step in when something is missing or fails. Every number comes from a solver, never from the agent.
           </p>
         </div>
         <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch" aria-label="An example with three iterations, up to release to manufacturing (RTM)">
