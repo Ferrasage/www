@@ -14,7 +14,7 @@ const PARTS = [
 ];
 
 const FILES = [
-  { name: "3D CAD", kind: "STEP", icon: "M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" },
+  { name: "3D CAD", kind: "STEP, GLB", icon: "M12 3 4 7.5v9L12 21l8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9" },
   { name: "Field and heat maps", kind: "2D and 3D", icon: "M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 11.5v1" },
   { name: "Circuit models", kind: "SPICE, Modelica, S-parameters", icon: "M2 12h4l2-6 4 12 4-12 2 6h4" },
   { name: "FEMM model", kind: "Check our numbers yourself", icon: "M4 5h16v14H4zM4 12h16M12 5v14" },
