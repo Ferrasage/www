@@ -56,8 +56,7 @@ export function HousedPart({ part, view, onView, className = "" }) {
           </g>
         </g>
       </svg>
-      {/* Under the simulated side, which it changes. */}
-      <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={onView} className="mt-1 justify-end" />
+      <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={onView} className="mt-1 justify-center" />
     </div>
   );
 }

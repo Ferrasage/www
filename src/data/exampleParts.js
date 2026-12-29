@@ -1,6 +1,14 @@
-// The examples in the Projects section. Each sentence is one that Ferrasage was given, and the shape is one of the options it gave: the drawing only simplifies it.
+// The examples in the Projects section; it opens with the first. Each sentence is one that Ferrasage was given, and the shape is one of the options it gave: the drawing only simplifies it.
 // heat: where the 3D simulation is warm, from the inside of the core to its outside, and for the copper (top, side).
 export const PARTS = [
+  {
+    id: "transformer",
+    name: "Transformer",
+    ask: ["DAB transformer", "800 V to 400 V", "11 kW", "100 kHz"],
+    alt: "an E-shaped core with two windings, one above the other",
+    house: { long: 162, wide: 118, lid: 120 },
+    heat: { core: ["#f0a541", "#e3bd4e", "#9fc969"], copper: ["#f08a4a", "#d8492f"] },
+  },
   {
     id: "choke",
     name: "Ring choke",
@@ -16,14 +24,6 @@ export const PARTS = [
     alt: "an oval core with two straight copper bars through it",
     house: { long: 166, wide: 112, lid: 92 },
     heat: { core: ["#d8402f", "#e8703a", "#f0a541"], copper: ["#ee8a45", "#d9552f"] },
-  },
-  {
-    id: "transformer",
-    name: "Transformer",
-    ask: ["DAB transformer", "800 V to 400 V", "11 kW", "100 kHz"],
-    alt: "an E-shaped core with two windings, one above the other",
-    house: { long: 162, wide: 118, lid: 120 },
-    heat: { core: ["#f0a541", "#e3bd4e", "#9fc969"], copper: ["#f08a4a", "#d8492f"] },
   },
 ];
 
