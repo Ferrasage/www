@@ -79,31 +79,56 @@ function Ring({ c, id, turns = TURNS, thick = 5, inside = 0.8 }) {
   });
   const half = (from, to) => path([...arc(OUTER, HIGH, from, to), ...arc(INNER, HIGH, to, from)]);
   const core = c.core ?? `url(#${id}-ring)`;
-  const winding = (deg) => {
+  const depth = (deg) => Math.sin(rad(deg + TURN)); // above 0: on the far side
+  const order = [...turns].sort((a, b) => depth(b) - depth(a));
+  // The wire of a turn is a flat bar over the core, and a leg on either side of it.
+  const [low, up, wire] = [-5, HIGH + 6, 6];
+  const faces = (deg) => {
     const a = rad(deg + TURN);
     const point = (r, s, z) => at(r * Math.cos(a) - s * Math.sin(a), r * Math.sin(a) + s * Math.cos(a), z);
-    const face = (...corners) => path(corners.map((p) => point(...p)));
-    const [i, o, s, low, up] = [INNER - 8, OUTER + 8, thick, -5, HIGH + 6];
+    return { point, face: (...corners) => path(corners.map((p) => point(...p))), seen: Math.cos(a) > 0 ? -1 : 1 }; // the side that faces the viewer
+  };
+  const leg = (deg, r0, r1, wide, shown) => {
+    const { face, seen } = faces(deg);
+    const r = shown === "in" ? r0 : r1;
     return (
-      <g key={deg}>
-        {Math.sin(a) < 0 && <path d={face([o, -s, up], [o, s, up], [o, s, low], [o, -s, low])} fill={c.side} {...skin(c)} />}
-        {Math.sin(a) > 0 && <path d={face([i, -s * inside, up], [i, s * inside, up], [i, s * inside, low], [i, -s * inside, low])} fill={c.side} {...skin(c)} />}
-        <path d={face([i, -s, up], [o, -s, up], [o, s, up], [i, s, up])} fill={c.top} {...skin(c)} />
-        {c.shine && <path d={path([point(i + 4, 1.5, up), point(o - 4, 1.5, up)], true)} fill="none" stroke={c.shine} strokeWidth="1.8" strokeLinecap="round" />}
+      <g key={`leg ${deg}`} fill={c.side} {...skin(c)}>
+        <path d={face([r0, seen * wide, up], [r1, seen * wide, up], [r1, seen * wide, low], [r0, seen * wide, low])} />
+        {shown && <path d={face([r, -wide, up], [r, wide, up], [r, wide, low], [r, -wide, low])} />}
       </g>
     );
   };
-  const depth = (deg) => Math.sin(rad(deg + TURN));
-  const order = [...turns].sort((a, b) => depth(b) - depth(a));
+  const outer = (deg) => leg(deg, OUTER + 2, OUTER + 2 + wire, thick, depth(deg) < 0 && "out");
+  const inner = (deg) => leg(deg, INNER - 2 - wire, INNER - 2, thick * inside, depth(deg) > 0 && "in");
+  const bar = (deg) => {
+    const { point, face, seen } = faces(deg);
+    const [i, o, n] = [INNER - 2 - wire, OUTER + 2 + wire, thick * inside];
+    return (
+      <g key={deg}>
+        <path d={face([i, seen * n, up], [o, seen * thick, up], [o, seen * thick, HIGH], [i, seen * n, HIGH])} fill={c.side} {...skin(c)} />
+        <path d={face([i, -n, up], [o, -thick, up], [o, thick, up], [i, n, up])} fill={c.top} {...skin(c)} />
+        {c.shine && <path d={path([point(i + 4, 0, up), point(o - 4, 0, up)], true)} fill="none" stroke={c.shine} strokeWidth="1.8" strokeLinecap="round" />}
+      </g>
+    );
+  };
+  const top = (from) => (
+    <>
+      <path d={half(from, 360)} fill={core} />
+      {c.line && [INNER, OUTER].map((r) => <path key={r} d={path(arc(r, HIGH, from, 360), true)} fill="none" stroke={c.line} />)}
+      {c.flux && [84, 96, 109, 123].map((r) => <path key={r} d={path(arc(r, HIGH, from, 360), true)} {...FLUX} />)}
+    </>
+  );
 
   return (
     <g>
-      <path d={path([...arc(OUTER, HIGH, 180, 360), ...arc(OUTER, 0, 360, 180)])} fill={c.outside} stroke={c.line} />
+      {order.filter((deg) => depth(deg) >= 0).map(outer)}
       <path d={path([...arc(INNER, HIGH, 0, 180), ...arc(INNER, 0, 180, 0)])} fill={c.inside} stroke={c.line} />
-      <path d={half(0, 360)} fill={core} />
-      {c.line && [INNER, OUTER].map((r) => <path key={r} d={path(arc(r, HIGH, 0, 360))} fill="none" stroke={c.line} />)}
-      {c.flux && [84, 96, 109, 123].map((r) => <path key={r} d={path(arc(r, HIGH, 0, 360))} {...FLUX} />)}
-      {order.map(winding)}
+      {top(0)}
+      {order.map(inner)}
+      {/* The near half comes after the legs in the hole: it hides their lower ends. */}
+      <path d={path([...arc(OUTER, HIGH, 180, 360), ...arc(OUTER, 0, 360, 180)])} fill={c.outside} stroke={c.line} />
+      {top(180)}
+      {order.map((deg) => <g key={deg}>{depth(deg) < 0 && outer(deg)}{bar(deg)}</g>)}
     </g>
   );
 }
@@ -200,6 +225,42 @@ function ECore({ c, id }) {
   );
 }
 
+// ── The see-through case: what is behind the parts, and what is before them ──
+const glass = "var(--section-eyebrow)";
+const CaseDefs = ({ id, walls, lid }) => (
+  <>
+    <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stopColor={glass} stopOpacity="0.2" />
+      <stop offset="1" stopColor={glass} stopOpacity="0.05" />
+    </linearGradient>
+    <clipPath id={`${id}-lid`}><path d={path(line(walls.all, lid))} /></clipPath>
+  </>
+);
+const CaseBack = ({ walls, lid }) => (
+  <>
+    <path d={path(line(walls.all, FLOOR))} fill={glass} fillOpacity="0.1" stroke={glass} strokeOpacity="0.35" />
+    <path d={sheet(walls.back, lid, FLOOR)} fill={glass} fillOpacity="0.05" />
+  </>
+);
+function CaseFront({ id, walls, long, wide, lid }) {
+  // A soft reflection: a slanted band over the lid.
+  const shine = [[-long + 34, wide], [-long + 100, wide], [long - 110, -wide], [long - 176, -wide]];
+  return (
+    <>
+      <path d={sheet(walls.front, lid, FLOOR)} fill={`url(#${id}-wall)`} />
+      {[walls.front[0], walls.front.at(-1)].map((p, i) => (
+        <path key={i} d={path([on(p.x, p.y, lid), on(p.x, p.y, FLOOR)], true)} stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
+      ))}
+      <path d={path(line(walls.front, FLOOR), true)} fill="none" stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
+      <path d={path(line(walls.all, lid))} fill={glass} fillOpacity="0.06" stroke={glass} strokeWidth="1.75" />
+      <path d={path(line(outline(long - 7, wide - 7, 24).all, lid))} fill="none" stroke={glass} strokeOpacity="0.4" />
+      <g clipPath={`url(#${id}-lid)`}>
+        <path d={path(shine.map(([x, y]) => on(x, y, lid)))} fill="#fff" fillOpacity="0.055" />
+      </g>
+    </>
+  );
+}
+
 /** `part` twice, as a drawing and as `view` shows it. The clip paths `ID-left` and `ID-right` say how much of each is seen. */
 export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   const { long, wide, lid } = part.house;
@@ -211,7 +272,6 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   ));
 
   const walls = outline(long, wide, 30);
-  const glass = "var(--section-eyebrow)";
   const corners = [-1, 1].flatMap((x) => [-1, 1].map((y) => ({ x, y })));
   const apart = e ? 58 : 70; // the terminals from the middle
   // The bars of the filter are their own terminals.
@@ -260,8 +320,6 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   };
   // A lead goes over or behind the part by where it joins the winding, not by where its terminal is.
   const inFront = ({ y }) => y < 0;
-  // A soft reflection: a slanted band over the lid.
-  const shine = [[-long + 34, wide], [-long + 100, wide], [long - 110, -wide], [long - 176, -wide]];
   const stops = seen.stops ?? [];
 
   return (
@@ -274,16 +332,11 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
         <radialGradient id={`${id}-e`} gradientUnits="userSpaceOnUse" cx="0" cy={-E_HIGH * COS * 0.6} r="150">
           {stops.slice(view === "field" ? 1 : 0, view === "field" ? 4 : undefined).map((colour, i, all) => <stop key={i} offset={0.15 + (0.85 * i) / (all.length - 1)} stopColor={colour} />)}
         </radialGradient>
-        <linearGradient id={`${id}-wall`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={glass} stopOpacity="0.2" />
-          <stop offset="1" stopColor={glass} stopOpacity="0.05" />
-        </linearGradient>
-        <clipPath id={`${id}-lid`}><path d={path(line(walls.all, lid))} /></clipPath>
+        <CaseDefs id={id} walls={walls} lid={lid} />
       </defs>
 
       {corners.map(foot)}
-      <path d={path(line(walls.all, FLOOR))} fill={glass} fillOpacity="0.1" stroke={glass} strokeOpacity="0.35" />
-      <path d={sheet(walls.back, lid, FLOOR)} fill={glass} fillOpacity="0.05" />
+      <CaseBack walls={walls} lid={lid} />
 
       {both((c) => (
         <>
@@ -297,16 +350,7 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
         </>
       ))}
 
-      <path d={sheet(walls.front, lid, FLOOR)} fill={`url(#${id}-wall)`} />
-      {[walls.front[0], walls.front.at(-1)].map((p, i) => (
-        <path key={i} d={path([on(p.x, p.y, lid), on(p.x, p.y, FLOOR)], true)} stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
-      ))}
-      <path d={path(line(walls.front, FLOOR), true)} fill="none" stroke={glass} strokeOpacity="0.8" strokeWidth="1.5" />
-      <path d={path(line(walls.all, lid))} fill={glass} fillOpacity="0.06" stroke={glass} strokeWidth="1.75" />
-      <path d={path(line(outline(long - 7, wide - 7, 24).all, lid))} fill="none" stroke={glass} strokeOpacity="0.4" />
-      <g clipPath={`url(#${id}-lid)`}>
-        <path d={path(shine.map(([x, y]) => on(x, y, lid)))} fill="#fff" fillOpacity="0.055" />
-      </g>
+      <CaseFront id={id} walls={walls} long={long} wide={wide} lid={lid} />
       {both((c) => (
         <>
           {ends.filter(near).map(terminal(c))}
@@ -315,6 +359,36 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
           {part.id === "filter" && [-34, 34].map((x) => <ellipse key={x} {...disc(x, 0, lid + 24, 7)} fill="var(--section-bg)" stroke={c.edge} strokeWidth="1.5" />)}
         </>
       ))}
+    </>
+  );
+});
+
+// A power supply: where each part stands in the case, from the far one to the near one, and its scale.
+const UNIT = { long: 196, wide: 166, lid: 92 };
+const PLACES = [
+  { name: "transformer", x: -84, y: 86, scale: 0.66 },
+  { name: "filter", x: 100, y: 88, scale: 0.41 },
+  { name: "inductor 1", x: -95, y: -70, scale: 0.62 },
+  { name: "inductor 2", x: 95, y: -70, scale: 0.62 },
+];
+const PLAIN = { ...COPPER, core: "#59657a", inside: "#3a4558", outside: "#3a4558", line: "#7f8ca3" };
+
+/** Several parts in one case: a filter, two inductors and a transformer. */
+export const ProductDrawing = memo(function ProductDrawing({ id }) {
+  const { long, wide, lid } = UNIT;
+  const walls = outline(long, wide, 26);
+  return (
+    <>
+      <defs><CaseDefs id={id} walls={walls} lid={lid} /></defs>
+      <CaseBack walls={walls} lid={lid} />
+      {PLACES.map(({ name, x, y, scale }) => (
+        <g key={name} transform={`translate(${on(x, y, FLOOR + 6).join(" ")}) scale(${scale})`}>
+          {name === "transformer" && <ECore c={PLAIN} id={id} />}
+          {name === "filter" && <Ring c={PLAIN} id={id} />}
+          {name.startsWith("inductor") && <Ring c={PLAIN} id={id} turns={ONE_WINDING} thick={8} inside={1} />}
+        </g>
+      ))}
+      <CaseFront id={id} walls={walls} long={long} wide={wide} lid={lid} />
     </>
   );
 });

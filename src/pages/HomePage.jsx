@@ -9,6 +9,7 @@ import {
   Partners,
   OurServices,
   ProjectsApp,
+  ProductsApp,
   Product,
   InnovativeConcepts,
   Founder,
@@ -55,7 +56,12 @@ function HomePage() {
           <Founder />
           <Expertise />
           <Partners />
-          {(access === "granted" || shared) && <ProjectsApp />}
+          {(access === "granted" || shared) && (
+            <>
+              <ProjectsApp />
+              <ProductsApp />
+            </>
+          )}
           <Product />
           <InnovativeConcepts />
           <OurServices />

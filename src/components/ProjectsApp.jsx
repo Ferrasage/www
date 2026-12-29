@@ -3,6 +3,7 @@ import { APP_URL, PROJECTS_ID } from "../data/app";
 import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
 import { AgentPill, PoweredByCli } from "./AgentPill";
 import { Choice } from "./Choice";
+import { ClosedAlpha } from "./ClosedAlpha";
 import { HousedPart } from "./HousedPart";
 import { Section } from "./Section";
 
@@ -88,15 +89,7 @@ export function ProjectsApp({ variant }) {
               Open <span className="font-bold">FERRASAGE</span> Projects
             </span>
           </a>
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 text-sm text-section-muted">
-            <span
-              data-id="projects-app-alpha"
-              className="inline-flex rounded-full border border-section-accent bg-section-surface px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-section-heading"
-            >
-              Closed alpha
-            </span>
-            Only for invited users at the moment
-          </p>
+          <ClosedAlpha data-id="projects-app-alpha" className="mt-4 justify-center" />
         </div>
 
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:mt-6 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
