@@ -3,7 +3,7 @@ import { AgentPill, PoweredByCli } from "./AgentPill";
 import { HousedChoke } from "./HousedChoke";
 import { Section } from "./Section";
 
-const SETTLED = ["800 V", "400 A peak", "8–12 kHz", "DC link"];
+const SETTLED = ["525 V", "30 A", "4 mH", "100 kHz"];
 
 const PARTS = [
   { name: "EMC filters", note: "In the online app", online: true },
@@ -96,7 +96,7 @@ export function ProjectsApp({ variant }) {
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:mt-6 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
           <Step title="Describe it" note="In your words, or from your agent.">
             <p className="rounded-2xl rounded-bl-sm border border-section-border bg-section-surface px-4 py-2.5 text-section-heading">
-              DC-link filter, 800 V, 400 A peak, <span className="whitespace-nowrap">8–12 kHz</span>
+              Common-mode choke, <span className="whitespace-nowrap">525 V</span>, <span className="whitespace-nowrap">30 A</span>, <span className="whitespace-nowrap">4 mH</span>, <span className="whitespace-nowrap">100 kHz</span>
             </p>
             <ul className="mt-3 flex flex-wrap gap-2" aria-label="Inputs it understood">
               {SETTLED.map((value) => (

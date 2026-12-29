@@ -16,7 +16,7 @@ const rad = (deg) => (deg * Math.PI) / 180;
 const path = (points, open) => `M${points.map((p) => p.map((n) => n.toFixed(1)).join(" ")).join("L")}${open ? "" : "Z"}`;
 
 // Two windings, as in a common-mode choke.
-const TURNS = [0, 180].flatMap((side) => Array.from({ length: 9 }, (_, i) => side + (i - 4) * 13));
+const TURNS = [0, 180].flatMap((side) => Array.from({ length: 10 }, (_, i) => side + (i - 4.5) * 13));
 
 function outline(l, w, r) {
   return [[1, 1, 0], [-1, 1, 90], [-1, -1, 180], [1, -1, 270]].flatMap(([sx, sy, from]) =>
@@ -116,7 +116,7 @@ const Picture = memo(function Picture({ id }) {
   };
   const lead = (look) => ({ x, y }) => {
     const { top, edge } = LOOKS[look];
-    const a = rad(52);
+    const a = rad(58.5); // the last turn
     const from = on(x * (OUTER + 6) * Math.cos(a), y * (OUTER + 6) * Math.sin(a), HIGH / 2);
     const via = on(x * (LONG - 40), y * 112, HIGH / 2);
     const to = on(x * (LONG - 8), y * 70, HIGH / 2);
