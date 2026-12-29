@@ -1,4 +1,6 @@
 import { useId, useState } from "react";
+import { VIEWS } from "../data/exampleParts";
+import { Choice } from "./Choice";
 import { PartDrawing } from "./PartDrawing";
 
 const LEFT = -250;
@@ -6,7 +8,7 @@ const ACROSS = 500;
 const KEYS = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5, Home: -100, End: 100 };
 
 /** An example part in its housing: left of the line as it is sized, right of it as it is simulated. The line starts in the middle and follows the pointer, a finger or the arrow keys. */
-export function HousedPart({ part, view, className = "" }) {
+export function HousedPart({ part, view, onView, className = "" }) {
   const id = useId().replace(/:/g, "");
   const [share, setShare] = useState(50); // of the width that is shown as sized, in percent
   const x = LEFT + (share / 100) * ACROSS;
@@ -54,6 +56,8 @@ export function HousedPart({ part, view, className = "" }) {
           </g>
         </g>
       </svg>
+      {/* Under the simulated side, which it changes. */}
+      <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={onView} className="mt-1 justify-end" />
     </div>
   );
 }

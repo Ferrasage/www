@@ -101,6 +101,7 @@ export function ProjectsApp({ variant }) {
 
         <ol className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2 lg:mt-6 lg:items-center lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_minmax(0,1fr)]">
           <Step title="Describe it" note="In your words, or from your agent.">
+            <Choice label="Example part" options={EXAMPLES} value={example} onPick={setExample} className="mb-2" />
             <p className="rounded-2xl rounded-bl-sm border border-section-border bg-section-surface px-4 py-2.5 text-section-heading">
               {kind}{settled.map((value) => <Fragment key={value}>, <span className="whitespace-nowrap">{value}</span></Fragment>)}
             </p>
@@ -113,15 +114,11 @@ export function ProjectsApp({ variant }) {
               ))}
             </ul>
             <p className="mt-3 text-sm text-section-muted">It asks for what is missing. Nothing runs until you approve.</p>
-            <div data-id="projects-app-choices" className="mt-4 space-y-1">
-              <Choice label="Example part" options={EXAMPLES} value={example} onPick={setExample} />
-              <Choice label="What the simulated side shows" options={VIEWS} value={view} onPick={setView} />
-            </div>
           </Step>
 
           <li className="min-w-0 md:order-first md:col-span-2 lg:order-none lg:col-span-1">
             <h3 className="sr-only">It is sized and simulated</h3>
-            <HousedPart part={part} view={view} className="mx-auto w-full max-w-[24rem] lg:max-w-none" />
+            <HousedPart part={part} view={view} onView={setView} className="mx-auto w-full max-w-[24rem] lg:max-w-none" />
           </li>
 
           <Step title="Build it" note="Compare the options, choose one, take the files.">

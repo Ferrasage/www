@@ -1,7 +1,7 @@
 /** A row of buttons, of which one is chosen. */
-export function Choice({ label, options, value, onPick }) {
+export function Choice({ label, options, value, onPick, className = "" }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+    <div role="group" aria-label={label} className={`flex flex-wrap gap-1 ${className}`}>
       {options.map((option) => (
         <button
           key={option.id}
