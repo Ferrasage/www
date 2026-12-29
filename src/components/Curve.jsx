@@ -5,10 +5,11 @@ const scaled = (n, unit) => (n >= 1e6 ? `${round(n / 1e6)} M${unit}` : n >= 1e3 
 const hz = (n) => scaled(n, "Hz");
 
 const KINDS = {
-  impedance: { title: "Impedance over frequency", file: ".s2p", x: hz, y: (n) => scaled(n, "Ω"), logX: true, logY: true },
-  damping: { title: "Noise it blocks", file: ".s2p", x: hz, y: (n) => `${round(n)} dB`, logX: true },
-  current: { title: "Current waveform", file: ".txt", x: (n) => `${round(n)} µs`, y: (n) => `${round(n)} A` },
+  impedance: { title: "Impedance over frequency", file: "curves and .s2p", x: hz, y: (n) => scaled(n, "Ω"), logX: true, logY: true },
+  damping: { title: "Noise it blocks", file: "curves and .s2p", x: hz, y: (n) => `${round(n)} dB`, logX: true, start: 1e6 },
+  current: { title: "Current waveform", file: "time and value, .txt", x: (n) => `${round(n)} µs`, y: (n) => `${round(n)} A` },
 };
+const LINES = [{ stroke: "var(--section-accent)" }, { stroke: "var(--section-text)", strokeDasharray: "5 4" }];
 const EDGE = { left: 52, right: 14, top: 8, bottom: 22 };
 
 /** Ticks at whole decades, or at 3 to 6 round values. */
@@ -22,8 +23,8 @@ function ticks([from, to], log) {
 }
 
 /** One curve, in the same space as the picture of the part. */
-export function Curve({ id, points }) {
-  const { title, file, x, y, logX, logY } = KINDS[id];
+export function Curve({ id, names, points }) {
+  const { title, file, x, y, logX, logY, start } = KINDS[id];
   const box = useRef(null);
   const [[wide, tall], setSize] = useState([440, 270]);
   const [at, setAt] = useState(null);
@@ -33,14 +34,18 @@ export function Curve({ id, points }) {
     return () => watch.disconnect();
   }, []);
 
-  const [xs, ys] = [points.map((p) => p[0]), points.map((p) => p[1])];
-  const [low, high] = [Math.min(...ys), Math.max(...ys)];
+  const xs = points.map((p) => p[0]);
+  const all = points.flatMap((p) => p.slice(1));
+  const [low, high] = [Math.min(...all), Math.max(...all)];
   const xRange = [xs[0], xs.at(-1)];
-  const yRange = logY ? [low * 0.8, high * 1.6] : [Math.min(0, low * 1.15), high * 1.15];
+  const room = (high - low) * 0.12;
+  const yRange = logY ? [low * 0.8, high * 1.6] : [low >= 0 && low < high / 2 ? 0 : low - room, high + room];
   const place = (v, [from, to], log, a, b) => a + ((log ? Math.log(v / from) / Math.log(to / from) : (v - from) / (to - from)) * (b - a));
   const px = (v) => place(v, xRange, logX, EDGE.left, wide - EDGE.right);
   const py = (v) => place(v, yRange, logY, tall - EDGE.bottom, EDGE.top);
-  const top = ys.indexOf(high);
+  const near = (v) => xs.reduce((best, one, n) => (Math.abs(px(one) - px(v)) < Math.abs(px(xs[best]) - px(v)) ? n : best), 0);
+  // What it reads before anyone points at it: the highest point, but for noise a usual frequency, because its peak is a narrow resonance.
+  const top = start ? near(start) : points.reduce((best, p, n) => (p[1] > points[best][1] ? n : best), 0);
   const shown = points[at ?? top];
 
   const follow = (event) => {
@@ -50,16 +55,26 @@ export function Curve({ id, points }) {
 
   return (
     <figure data-id="projects-app-curve" className="flex aspect-[500/402] w-full min-w-0 flex-col">
-      <figcaption className="flex flex-wrap items-baseline justify-between gap-x-4">
-        <span className="font-semibold text-section-heading">{title}</span>
-        <span className="text-sm tabular-nums text-section-text">{at === null ? "Highest: " : ""}{y(shown[1])} at {x(shown[0])}</span>
+      <figcaption>
+        <span className="flex items-baseline justify-between gap-x-3">
+          <span className="font-semibold text-section-heading">{title}</span>
+          <span className="whitespace-nowrap text-sm tabular-nums text-section-muted">at {x(shown[0])}</span>
+        </span>
+        <span className="mt-0.5 flex flex-wrap gap-x-4 text-sm tabular-nums text-section-text">
+          {names.map((name, n) => (
+            <span key={name} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <svg width="16" height="4" aria-hidden="true"><path d="M0 2H16" {...LINES[n]} strokeWidth="2" /></svg>
+              {name} <span className="font-semibold">{y(shown[n + 1])}</span>
+            </span>
+          ))}
+        </span>
       </figcaption>
       <div ref={box} className="relative mt-2 min-h-0 flex-1">
         <svg
           width={wide}
           height={tall}
           role="img"
-          aria-label={`${title}, from ${x(xRange[0])} to ${x(xRange[1])}. Highest: ${y(high)} at ${x(xs[top])}.`}
+          aria-label={`${title}, from ${x(xRange[0])} to ${x(xRange[1])}. At ${x(xs[top])}: ${names.map((name, n) => `${name} ${y(points[top][n + 1])}`).join(", ")}.`}
           className="absolute inset-0 touch-pan-y"
           onPointerMove={follow}
           onPointerDown={follow}
@@ -74,9 +89,11 @@ export function Curve({ id, points }) {
             ))}
             {ticks(xRange, logX).map((v) => <text key={v} x={px(v)} y={tall - 4} textAnchor="middle">{x(v)}</text>)}
           </g>
-          <path d={`M${points.map(([a, b]) => `${px(a).toFixed(1)} ${py(b).toFixed(1)}`).join("L")}`} fill="none" stroke="var(--section-accent)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+          {names.map((name, n) => (
+            <path key={name} d={`M${points.map((p) => `${px(p[0]).toFixed(1)} ${py(p[n + 1]).toFixed(1)}`).join("L")}`} fill="none" {...LINES[n]} strokeWidth="2" strokeLinejoin="round" />
+          )).reverse()}
           {at !== null && <path d={`M${px(shown[0])} ${EDGE.top}V${tall - EDGE.bottom}`} stroke="var(--section-muted)" strokeOpacity="0.6" />}
-          <circle cx={px(shown[0])} cy={py(shown[1])} r="4.5" fill="var(--section-accent)" stroke="var(--section-bg)" strokeWidth="2" />
+          {names.map((name, n) => <circle key={name} cx={px(shown[0])} cy={py(shown[n + 1])} r="4.5" fill={LINES[n].stroke} stroke="var(--section-bg)" strokeWidth="2" />)}
         </svg>
       </div>
       <p className="mt-1 text-sm text-section-muted">Calculated in a real run. In your files: {file}</p>

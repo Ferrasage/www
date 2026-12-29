@@ -19,7 +19,7 @@ export function HousedPart({ part, view, onView, className = "" }) {
   const id = useId().replace(/:/g, "");
   const [mode, setMode] = useState("fields");
   const [second, setSecond] = useState(false); // of its two curves
-  const curves = Object.entries(CURVES[part.id]).map(([name, points]) => ({ id: name, name: CURVE_NAMES[name], points }));
+  const curves = Object.entries(CURVES[part.id]).map(([name, curve]) => ({ id: name, name: CURVE_NAMES[name], ...curve }));
   const curve = curves[second ? 1 : 0];
   const [share, setShare] = useState(50); // of the width that is shown as sized, in percent
   const x = LEFT + (share / 100) * ACROSS;
