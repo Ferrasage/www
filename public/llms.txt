@@ -10,6 +10,8 @@ An agent works with Ferrasage as a controller does in hardware-in-the-loop testi
 
 This pairs with existing human-in-the-loop (HITL) workflows seamlessly: the user approves each run as before, or lets the agent run within set limits and steps in when something is missing or fails.
 
+Without the command, as in a cloud chat, this is strict HITL: the user is the bridge, the approval gate and the carrier of the state, through links that fill in a page and handoffs copied from the page. With the command installed on the user's own computer, it is AITL with the user on the loop. The agent gets direct tool access: it runs `ferrasage projects size`, `ferrasage compare` and `ferrasage projects run` itself, sizes and compares candidates, reads the simulation's findings and starts the next iteration. `ferrasage auto-approve on`, which only a team member can switch on, lets runs start online without an approval each. The user moves from carrying results back and forth between the agent and the app to supervising the design loop on the project page, and reviews the designs it ends with.
+
 ## Design a part with an AI agent
 
 - [Without the command](https://ferrasage.com/cli/cli-less/llms.txt): for agents that cannot run the `ferrasage` command, such as many in the cloud. Work out the inputs with the user, and make a link that opens the app filled in
