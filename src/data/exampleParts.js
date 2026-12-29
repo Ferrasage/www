@@ -28,7 +28,7 @@ export const PARTS = [
   {
     id: "filter",
     name: "EMC filter",
-    ask: ["DC-link filter", "800 V", "400 A peak", "8–12 kHz"],
+    ask: ["DC-link filter", "800 V", "400 A peak", "10–100 kHz"],
     alt: "an oval core with two straight copper bars through it",
     house: { long: 166, wide: 112, lid: 92 },
     heat: { core: ["#d8402f", "#e8703a", "#f0a541"], copper: ["#ee8a45", "#d9552f"] },
