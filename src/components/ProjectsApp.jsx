@@ -1,7 +1,7 @@
 import { Fragment, useState } from "react";
 import { PROJECTS_ID } from "../data/app";
 import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
-// What "Pair with your agent" copies on the New project page of the online app, before anything is typed (new_project_text in agent_handoff.py there). Copy it again when it changes there.
+// What "Pair with your agent" copies on the New project page of the online app, before anything is typed (_start_text in simulation_jobs.py there). Copy it again when it changes there.
 import HANDOFF from "../data/newProjectHandoff.md?raw";
 import { AgentPill, CopyAgentPill, PoweredByCli } from "./AgentPill";
 import { AgentReads } from "./AgentText";
