@@ -1,7 +1,10 @@
 import { Fragment, useState } from "react";
 import { PROJECTS_ID } from "../data/app";
 import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
-import { AgentPill, PoweredByCli } from "./AgentPill";
+// What "Pair with your agent" copies on the New project page of the online app, before anything is typed (new_project_text in agent_handoff.py there). Copy it again when it changes there.
+import HANDOFF from "../data/newProjectHandoff.md?raw";
+import { AgentPill, CopyAgentPill, PoweredByCli } from "./AgentPill";
+import { AgentText } from "./AgentText";
 import { AppButton } from "./AppButton";
 import { Choice } from "./Choice";
 import { ClosedAlpha } from "./ClosedAlpha";
@@ -92,8 +95,12 @@ export function ProjectsApp({ variant }) {
             </ul>
             <p className="mt-3 text-pretty text-sm text-section-muted">It asks for what is missing. No simulation runs until you approve.</p>
             <div data-id="projects-app-agent" className="mt-4 border-t border-section-border pt-4">
-              <AgentPill>Pair with your agent</AgentPill>
+              <CopyAgentPill text={HANDOFF} data-id="projects-app-agent-copy">Pair with your agent</CopyAgentPill>
               <PoweredByCli className="mt-1.5 pl-1" />
+              <details data-id="projects-app-agent-reads" className="mt-3 rounded-xl border border-section-border text-sm">
+                <summary className="cursor-pointer px-3 py-2 text-section-text hover:text-section-heading">What the agent reads first</summary>
+                <AgentText aria-label="What the agent reads first" className="max-h-90 rounded-b-xl border-t border-section-border px-3 py-2.5">{HANDOFF}</AgentText>
+              </details>
               <p className="mt-2 text-pretty text-sm text-section-muted">
                 It works out the spec with you, then sizes and iterates on the design autonomously.
               </p>
