@@ -219,12 +219,20 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   const near = ({ x, y }) => spin(x * long, y * apart)[1] < 0;
   const middle = e ? 42 : HIGH / 2;
 
+  // A ring terminal: a flat neck out through the wall, and a ring for the bolt.
   const terminal = (c) => ({ x, y }) => {
-    const corner = (dx, dy) => on(x * (long + dx), y * apart + dy, middle);
+    const [out, r, hole, neck] = [24, 14, 7.5, 7];
+    const place = (dx, dy, z) => on(x * (long + dx), y * apart + dy, z);
+    const round = (radius, from, to, z) => Array.from({ length: 37 }, (_, i) => {
+      const a = rad(from + ((to - from) * i) / 36);
+      return place(out + radius * Math.cos(a), radius * Math.sin(a), z);
+    });
+    const open = 180 - (Math.asin(neck / r) * 180) / Math.PI; // where the neck meets the ring
+    const plate = (z) => path([place(-10, -neck, z), ...round(r, -open, open, z), place(-10, neck, z)]) + path(round(hole, 0, 360, z));
     return (
-      <g key={`${x}${y}`}>
-        <path d={path([corner(-10, -9), corner(24, -9), corner(24, 9), corner(-10, 9)])} fill={c.top} {...skin(c)} />
-        <ellipse {...disc(x * (long + 13), y * apart, middle, 4.5)} fill="var(--section-bg)" stroke={c.edge} />
+      <g key={`${x}${y}`} fillRule="evenodd">
+        <path d={plate(middle - 3.5)} fill={c.side} {...skin(c)} />
+        <path d={plate(middle)} fill={c.top} {...skin(c)} />
       </g>
     );
   };
