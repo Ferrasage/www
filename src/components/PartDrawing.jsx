@@ -250,7 +250,8 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
       </g>
     );
   };
-  const inFront = e || inductor ? ({ y }) => y < 0 : near;
+  // A lead goes over or behind the part by where it joins the winding, not by where its terminal is.
+  const inFront = ({ y }) => y < 0;
   // A soft reflection: a slanted band over the lid.
   const shine = [[-long + 34, wide], [-long + 100, wide], [long - 110, -wide], [long - 176, -wide]];
   const stops = seen.stops ?? [];
