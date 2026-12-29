@@ -302,6 +302,8 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
         <>
           {ends.filter(near).map(terminal(c))}
           {part.id === "filter" && <Bars c={c} z={[lid, lid + 24]} />}
+          {/* A bolt hole in the end of each bar: this is where the cable or busbar goes. */}
+          {part.id === "filter" && [-34, 34].map((x) => <ellipse key={x} {...disc(x, 0, lid + 24, 7)} fill="var(--section-bg)" stroke={c.edge} strokeWidth="1.5" />)}
         </>
       ))}
     </>
