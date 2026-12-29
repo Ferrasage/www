@@ -7,7 +7,7 @@ import { HousedPart } from "./HousedPart";
 import { Section } from "./Section";
 
 const PARTS = [
-  { name: "EMC filters", note: "In the online app", online: true },
+  { name: "EMC filters", note: "DC link, AC output" },
   { name: "Power inductors", note: "Buck, boost, PFC" },
   { name: "Transformers", note: "PSFB, DAB, LLC, CLLC, isolated boost, active-clamp forward" },
   { name: "Common-mode chokes", note: "Wound on a ring" },
@@ -149,13 +149,12 @@ export function ProjectsApp({ variant }) {
           <h3 className="text-lg font-bold text-section-heading">What it designs</h3>
           <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
             {PARTS.map((part) => (
-              <li key={part.name} className={`rounded-xl border px-4 py-2.5 ${part.online ? "border-section-accent bg-section-surface" : "border-section-border"}`}>
+              <li key={part.name} className="rounded-xl border border-section-border px-4 py-2.5">
                 <span className="block font-semibold text-section-heading">{part.name}</span>
                 <span className="block text-sm text-section-muted">{part.note}</span>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-section-muted">Inductors, transformers and ring chokes are in preview and not in the online app yet.</p>
         </div>
 
         <div
