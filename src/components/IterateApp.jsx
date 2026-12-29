@@ -2,8 +2,8 @@ import { Section } from "./Section";
 
 const ITERATIONS = [
   { name: "Iteration 1", change: "Your first inputs" },
-  { name: "Iteration 2", change: "One input changed" },
-  { name: "Iteration 3", change: "The one you build and verify" },
+  { name: "Iteration 2", change: "Hill-climbing" },
+  { name: "Iteration 3", change: "Build and Verify" },
   { name: "RTM", change: "Released to manufacturing" },
 ];
 
