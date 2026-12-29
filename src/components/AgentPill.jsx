@@ -36,7 +36,10 @@ function Logos() {
 
 export function AgentPill({ children, className = "" }) {
   return (
-    <span className={`${PILL} ${className}`}>
+    <span
+      tabIndex={0}
+      className={`${PILL} outline-none focus-visible:border-section-accent focus-visible:shadow-[0_0_18px_2px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] ${className}`}
+    >
       <Logos />
       <span className="shrink-0 whitespace-nowrap">{children}</span>
     </span>
