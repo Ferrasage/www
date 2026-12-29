@@ -1,4 +1,4 @@
-import { APP_URL } from "../data/app";
+import { AppButton } from "./AppButton";
 import { ClosedAlpha } from "./ClosedAlpha";
 import { ProductDrawing } from "./PartDrawing";
 import { Section } from "./Section";
@@ -33,17 +33,7 @@ export function ProductsApp({ variant }) {
               </li>
             ))}
           </ul>
-          <a
-            href={`${APP_URL}/?page=products`}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-id="products-app-cta"
-            className="mt-6 inline-flex min-h-11 items-center rounded-full border border-section-accent px-6 py-2 font-semibold text-section-heading transition-colors duration-300 hover:bg-section-accent hover:text-section-bg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-section-accent"
-          >
-            <span>
-              Open <span className="font-bold">FERRASAGE</span> Products
-            </span>
-          </a>
+          <AppButton page="products" name="Products" data-id="products-app-cta" className="mt-6" />
           <ClosedAlpha data-id="products-app-alpha" className="mt-4" />
         </div>
 

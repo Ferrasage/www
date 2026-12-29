@@ -1,7 +1,8 @@
 import { Fragment, useState } from "react";
-import { APP_URL, PROJECTS_ID } from "../data/app";
+import { PROJECTS_ID } from "../data/app";
 import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
 import { AgentPill, PoweredByCli } from "./AgentPill";
+import { AppButton } from "./AppButton";
 import { Choice } from "./Choice";
 import { ClosedAlpha } from "./ClosedAlpha";
 import { HousedPart } from "./HousedPart";
@@ -75,20 +76,7 @@ export function ProjectsApp({ variant }) {
           <p className="mx-auto mt-3 max-w-2xl text-pretty text-section-text">
             Describe what you need. Get up to three sized options, simulated in 2D and 3D. Change what does not fit, run it again, and take the files to build it.
           </p>
-          <a
-            href={`${APP_URL}/?page=new`}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-id="projects-app-cta"
-            className="mt-5 inline-flex min-h-12 items-center gap-3 rounded-full bg-section-accent py-1.5 pl-1.5 pr-6 font-semibold text-section-bg transition-[background-color,box-shadow] duration-300 hover:bg-section-accent-hover hover:shadow-[0_0_32px_4px_color-mix(in_srgb,var(--section-accent)_45%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-section-accent"
-          >
-            <span className="grid size-9 shrink-0 place-items-center rounded-full bg-section-bg">
-              <img src="/logo-dark.svg" alt="" className="size-8" />
-            </span>
-            <span>
-              Open <span className="font-bold">FERRASAGE</span> Projects
-            </span>
-          </a>
+          <AppButton page="new" name="Projects" data-id="projects-app-cta" className="mt-5" />
           <ClosedAlpha data-id="projects-app-alpha" className="mt-4 justify-center" />
         </div>
 
