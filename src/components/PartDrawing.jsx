@@ -139,12 +139,12 @@ const oval = (t) => outline(84 + 50 * t, 28 + 50 * t, 22 + 48 * t);
 const BANDS = 14;
 
 /** A box in the housing's own axes. Seen are its top, its front (-y) and its right side (+x). */
-function Box({ x, y, z, top, side, ...line }) {
+function Box({ x, y, z, top, side, right = side, ...line }) {
   const [[x0, x1], [y0, y1], [z0, z1]] = [x, y, z];
   return (
     <g strokeLinejoin="round" {...line}>
       <path d={path([on(x0, y0, z1), on(x1, y0, z1), on(x1, y0, z0), on(x0, y0, z0)])} fill={side} />
-      <path d={path([on(x1, y0, z1), on(x1, y1, z1), on(x1, y1, z0), on(x1, y0, z0)])} fill={side} />
+      <path d={path([on(x1, y0, z1), on(x1, y1, z1), on(x1, y1, z0), on(x1, y0, z0)])} fill={right} />
       <path d={path([on(x0, y0, z1), on(x1, y0, z1), on(x1, y1, z1), on(x0, y1, z1)])} fill={top} />
     </g>
   );
@@ -363,32 +363,90 @@ export const PartDrawing = memo(function PartDrawing({ id, part, view }) {
   );
 });
 
-// A power supply: where each part stands in the case, from the far one to the near one, and its scale.
-const UNIT = { long: 196, wide: 166, lid: 92 };
+// A power supply on its board, with only what Ferrasage Products shows today: our parts, plain blocks for what others make, a board, a case and names.
+const UNIT = { long: 246, wide: 154, lid: 82 };
+const BOARD = FLOOR + 10; // its upper side
 const PLACES = [
-  { name: "transformer", x: -84, y: 86, scale: 0.66 },
-  { name: "filter", x: 100, y: 88, scale: 0.41 },
-  { name: "inductor 1", x: -95, y: -70, scale: 0.62 },
-  { name: "inductor 2", x: 95, y: -70, scale: 0.62 },
+  { name: "filter", x: -184, y: 84, scale: 0.38 },
+  { name: "inductor 1", x: -46, y: 78, scale: 0.45 },
+  { name: "inductor 2", x: -46, y: -72, scale: 0.45 },
+  { name: "transformer", x: 102, y: -62, scale: 0.56 },
+  { name: "filter capacitors", x: -182, y: -62, block: [66, 84, 38] },
+  { name: "bulk capacitors", x: 80, y: 88, block: [88, 84, 70] },
+  { name: "heatsink", x: 188, y: 84, block: [66, 100, 58] },
+  { name: "control", x: 208, y: -70, block: [44, 112, 14] },
+].sort((a, b) => spin(b.x, b.y)[1] - spin(a.x, a.y)[1]); // the far ones first
+// A pointer goes from its name to one or more points on the parts. `ours`: Ferrasage designs it.
+const NAMES = [
+  { text: "Mains filter", ours: true, to: [[-184, 124, 20]], at: [-236, -186] },
+  { text: "PFC inductors", ours: true, to: [[-46, 125, 24], [-46, -25, 24]], at: [-70, -226] },
+  { text: "Transformer", ours: true, to: [[102, -80, 52]], at: [-40, 190] },
+  { text: "Bulk capacitors", to: [[80, 100, 64]], at: [104, -210] },
+  { text: "Heatsink", to: [[188, 100, 52]], at: [262, -160] },
+  { text: "Filter capacitors", to: [[-190, -90, 32]], at: [-226, 130] },
+  { text: "Control", to: [[208, -90, 8]], at: [262, 130] },
 ];
-const PLAIN = { ...COPPER, core: "#59657a", inside: "#3a4558", outside: "#3a4558", line: "#7f8ca3" };
+const PLAIN = { ...COPPER, top: "#d08850", side: "#a5632f", core: "#4a5160", inside: "#2c323e", outside: "#363c49", line: "#717b8d" };
+const BLOCK = { top: "#7486a0", side: "#5b6b84", right: "#4a5870", stroke: "#93a4be", strokeWidth: 0.8 };
+const turnsOf = (count, step, middle) => Array.from({ length: count }, (_, i) => middle + (i - (count - 1) / 2) * step);
+const MANY = { one: turnsOf(27, 12, 90), two: [...turnsOf(14, 10, 0), ...turnsOf(14, 10, 180)] };
 
-/** Several parts in one case: a filter, two inductors and a transformer. */
+/** Several parts on one board in one case: a filter, two inductors and a transformer, with blocks for the other parts. */
 export const ProductDrawing = memo(function ProductDrawing({ id }) {
   const { long, wide, lid } = UNIT;
   const walls = outline(long, wide, 26);
+  const board = outline(long - 9, wide - 9, 18);
   return (
     <>
       <defs><CaseDefs id={id} walls={walls} lid={lid} /></defs>
       <CaseBack walls={walls} lid={lid} />
-      {PLACES.map(({ name, x, y, scale }) => (
-        <g key={name} transform={`translate(${on(x, y, FLOOR + 6).join(" ")}) scale(${scale})`}>
-          {name === "transformer" && <ECore c={PLAIN} id={id} />}
-          {name === "filter" && <Ring c={PLAIN} id={id} />}
-          {name.startsWith("inductor") && <Ring c={PLAIN} id={id} turns={ONE_WINDING} thick={8} inside={1} />}
-        </g>
-      ))}
+      <g stroke="#58a67a" strokeWidth="1">
+        <path d={sheet(board.front, BOARD, BOARD - 6)} fill="#164d2e" />
+        <path d={path(line(board.all, BOARD))} fill="#1f6b3f" />
+      </g>
+      {PLACES.map(({ name, x, y, scale, block }) => {
+        if (block) {
+          const [l, w, h] = block;
+          return (
+            <g key={name}>
+              <path d={path([on(x - l / 2, y - w / 2, BOARD), on(x + l / 2 + 7, y - w / 2 - 7, BOARD), on(x + l / 2 + 7, y + w / 2 - 7, BOARD), on(x - l / 2, y + w / 2, BOARD)])} fill="#000" fillOpacity="0.22" />
+              <Box x={[x - l / 2, x + l / 2]} y={[y - w / 2, y + w / 2]} z={[BOARD, BOARD + h]} {...BLOCK} />
+            </g>
+          );
+        }
+        const e = name === "transformer";
+        return (
+          <g key={name}>
+            {!e && <ellipse {...disc(x + 4, y - 4, BOARD, (OUTER + 16) * scale)} fill="#000" fillOpacity="0.28" />}
+            <g transform={`translate(${on(x, y, BOARD + (e ? 0 : 5 * scale)).join(" ")}) scale(${scale})`}>
+              {e && <ECore c={PLAIN} id={id} />}
+              {name === "filter" && <Ring c={PLAIN} id={id} turns={MANY.two} thick={8.5} inside={0.62} />}
+              {name.startsWith("inductor") && <Ring c={PLAIN} id={id} turns={MANY.one} thick={10.5} inside={0.62} />}
+            </g>
+          </g>
+        );
+      })}
       <CaseFront id={id} walls={walls} long={long} wide={wide} lid={lid} />
+
+      {NAMES.map(({ text, ours, to, at: [x, y] }) => {
+        const colour = ours ? "var(--section-heading)" : "var(--section-muted)";
+        const start = y < 0 ? y + 7 : y - 21; // under a name above the board, over one below it
+        return (
+          // On a phone only the names of our parts: the others would be too small to read.
+          <g key={text} className={ours ? undefined : "max-sm:hidden"}>
+            {to.map((point, i) => {
+              const [px, py] = on(...point);
+              return (
+                <g key={i}>
+                  <path d={path([[x, start], [px, py]], true)} stroke={colour} strokeWidth="1.2" />
+                  <circle cx={px} cy={py} r="3.2" fill={colour} stroke="var(--section-bg)" strokeWidth="1" />
+                </g>
+              );
+            })}
+            <text x={x} y={y} textAnchor="middle" fill={colour} className={ours ? "text-[21px] font-semibold sm:text-[15px]" : "text-[14px] font-medium"}>{text}</text>
+          </g>
+        );
+      })}
     </>
   );
 });

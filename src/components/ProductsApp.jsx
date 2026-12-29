@@ -46,13 +46,13 @@ export function ProductsApp({ variant }) {
           </div>
         </div>
 
-        <figure className="mx-auto w-full max-w-[30rem]">
-          <svg viewBox="-258 -222 516 378" role="img" aria-label="Illustration of a filter, two inductors and a transformer in one see-through case" className="h-auto w-full">
+        <figure className="mx-auto w-full max-w-[36rem]">
+          <svg viewBox="-312 -246 624 446" role="img" aria-label="Illustration of a filter, two inductors and a transformer on one board in a see-through case, with plain blocks for the filter capacitors, bulk capacitors, heatsink and control" className="h-auto w-full">
             <ProductDrawing id="products-app" />
           </svg>
-          <figcaption className="mt-2 text-center text-sm text-section-muted">
+          <figcaption className="mt-2 text-balance text-center text-sm text-section-muted">
             <span className="block font-semibold text-section-heading">Power supply, 230 V to 48 V, 4 kW</span>
-            {PARTS.join(" · ")}. Illustration.
+            {PARTS.join(" · ")}. Plain blocks: parts from others. Illustration.
           </figcaption>
         </figure>
       </div>
