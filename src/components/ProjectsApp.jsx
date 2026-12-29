@@ -1,5 +1,6 @@
 import { APP_URL, PROJECTS_ID } from "../data/app";
 import { AgentPill, PoweredByCli } from "./AgentPill";
+import { HousedChoke } from "./HousedChoke";
 import { Section } from "./Section";
 
 const SETTLED = ["800 V", "400 A peak", "8–12 kHz", "DC link"];
@@ -24,84 +25,6 @@ const ITERATIONS = [
   { name: "Iteration 2", change: "One input changed" },
   { name: "Iteration 3", change: "The one you build" },
 ];
-
-const C = 180; // centre of the drawing
-const INNER = 74;
-const OUTER = 136;
-
-// Points at an angle (degrees, 0 = right) on a circle.
-const at = (r, deg) => {
-  const a = (deg * Math.PI) / 180;
-  return [C + r * Math.cos(a), C + r * Math.sin(a)].map((n) => n.toFixed(1)).join(" ");
-};
-const ring = (r) => `M${at(r, 0)}A${r} ${r} 0 1 1 ${at(r, 180)}A${r} ${r} 0 1 1 ${at(r, 0)}Z`;
-
-// Two windings, as in a common-mode choke.
-const TURNS = [-1, 1].flatMap((side) =>
-  Array.from({ length: 9 }, (_, i) => (side < 0 ? 180 : 0) + (i - 4) * 13),
-);
-
-/** One choke, drawn on the left as it is sized and on the right as it is simulated. */
-function Choke() {
-  return (
-    <svg
-      viewBox="18 14 324 326"
-      role="img"
-      aria-label="A ring-shaped choke with two windings. The left half is a dimensioned drawing, the right half a map of the magnetic field."
-      className="mx-auto h-auto w-full max-w-[19rem] lg:max-w-[23rem]"
-    >
-      <defs>
-        {/* In a ring core the field falls with 1/r: strongest at the inside. */}
-        <radialGradient id="choke-field" gradientUnits="userSpaceOnUse" cx={C} cy={C} r={OUTER}>
-          <stop offset={INNER / OUTER} stopColor="#e8553d" />
-          <stop offset="0.66" stopColor="#f0b541" />
-          <stop offset="0.78" stopColor="#7fc97a" />
-          <stop offset="0.9" stopColor="#3f8fc4" />
-          <stop offset="1" stopColor="#2f4f9e" />
-        </radialGradient>
-        <clipPath id="choke-left">
-          <rect width={C} height="360" />
-        </clipPath>
-        <clipPath id="choke-right">
-          <rect x={C} width={C} height="360" />
-        </clipPath>
-      </defs>
-
-      {/* Sized: a drawing */}
-      <g clipPath="url(#choke-left)" fill="none" stroke="var(--section-eyebrow)">
-        <path d={ring(OUTER) + ring(INNER)} fill="var(--section-surface)" fillRule="evenodd" strokeWidth="1.5" />
-        <circle cx={C} cy={C} r={(INNER + OUTER) / 2} strokeWidth="1" strokeDasharray="10 4 2 4" opacity="0.6" />
-        {TURNS.filter((deg) => Math.abs(deg - 180) < 90).map((deg) => (
-          <g key={deg}>
-            <path d={`M${at(INNER - 9, deg)}L${at(OUTER + 9, deg)}`} strokeWidth="13" strokeLinecap="round" />
-            <path d={`M${at(INNER - 9, deg)}L${at(OUTER + 9, deg)}`} stroke="var(--section-bg)" strokeWidth="10.5" strokeLinecap="round" />
-          </g>
-        ))}
-      </g>
-
-      {/* Simulated: the field */}
-      <g clipPath="url(#choke-right)" fill="none">
-        <path d={ring(OUTER) + ring(INNER)} fill="url(#choke-field)" fillRule="evenodd" />
-        {[84, 96, 109, 123].map((r) => (
-          <circle key={r} cx={C} cy={C} r={r} stroke="#fff" strokeOpacity="0.55" strokeWidth="1.2" strokeDasharray="12 8" className="animate-flux" />
-        ))}
-        {TURNS.filter((deg) => Math.abs(deg) < 90).map((deg) => (
-          <g key={deg} strokeLinecap="round">
-            <path d={`M${at(INNER - 9, deg)}L${at(OUTER + 9, deg)}`} stroke="#5f3418" strokeWidth="13" />
-            <path d={`M${at(INNER - 9, deg)}L${at(OUTER + 9, deg)}`} stroke="#d18a55" strokeWidth="9.5" />
-            <path d={`M${at(INNER - 7, deg - 1)}L${at(OUTER + 7, deg - 1)}`} stroke="#f3c79c" strokeWidth="2" />
-          </g>
-        ))}
-      </g>
-
-      <path d={`M${C} 22V338`} stroke="var(--section-accent)" strokeWidth="1.5" />
-      <g fill="var(--section-text)" fontSize="14" fontWeight="600">
-        <text x={C - 12} y="32" textAnchor="end">Sized</text>
-        <text x={C + 12} y="32">Simulated</text>
-      </g>
-    </svg>
-  );
-}
 
 function Step({ title, note, children }) {
   return (
@@ -187,7 +110,7 @@ export function ProjectsApp({ variant }) {
 
           <li className="min-w-0 md:order-first md:col-span-2 lg:order-none lg:col-span-1">
             <h3 className="sr-only">It is sized and simulated</h3>
-            <Choke />
+            <HousedChoke className="mx-auto h-auto w-full max-w-[24rem] lg:max-w-none" />
           </li>
 
           <Step title="Build it" note="Compare the options, choose one, take the files.">
