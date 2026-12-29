@@ -96,11 +96,6 @@ export function ProjectsApp({ variant }) {
               <CopyAgentPill text={HANDOFF} data-id="projects-app-agent-copy">Pair with your agent</CopyAgentPill>
               <PoweredByCli className="mt-1.5 pl-1" />
               <AgentReads text={HANDOFF} data-id="projects-app-agent-reads" className="mt-3" />
-              <p data-id="projects-app-ail" className="mt-2 text-pretty text-sm text-section-muted">
-                <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
-                Ferrasage is the agent. With the command, it sizes, compares and iterates by itself, and you move from carrying each step
-                (HITL) to supervising the loop (HOTL). Without it, it prepares the inputs and a link, and you carry each step.
-              </p>
             </div>
           </Step>
 
