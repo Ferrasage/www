@@ -1,3 +1,4 @@
+import { AgentPill, PoweredByCli } from "./AgentPill";
 import { AppButton } from "./AppButton";
 import { ClosedAlpha } from "./ClosedAlpha";
 import { ProductDrawing } from "./PartDrawing";
@@ -38,6 +39,10 @@ export function ProductsApp({ variant }) {
           </ul>
           <AppButton page="products" name="Products" data-id="products-app-cta" className="mt-6" />
           <ClosedAlpha data-id="products-app-alpha" className="mt-4" />
+          <div data-id="products-app-agent" className="mt-5 border-t border-section-border pt-4">
+            <AgentPill>Pair with your agent</AgentPill>
+            <PoweredByCli className="mt-1.5 pl-1" />
+          </div>
         </div>
 
         <figure className="mx-auto w-full max-w-[30rem]">
