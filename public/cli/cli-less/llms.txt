@@ -123,7 +123,7 @@ For an LLC transformer:
 - Names of people, customers and projects do not belong in a link: browsers and servers keep links.
 - If the text that sent you here names another address of the app, start the link with that one.
 
-Show the user the full link as text, not only behind a name, and do not open it for them. List what is settled, assumed and open. The link starts nothing: the user checks the inputs on the page and approves the simulation there.
+Show the user the full link as text, not only behind its name, and do not open it for them. List what is settled, assumed and open. The link starts nothing: the user checks the inputs on the page and approves the simulation there. Before they approve, say what the simulation adds to the quick estimate: the peak field, the hottest spot and the inductances in 3D, the capacitance and the impedance curve. Online it takes 2 to 18 minutes. For a filter choke the simulated temperature comes from the direct current in the conductors only; the heat of the core is not in it. It does not check creepage, winding capacitance in detail, partial discharge or a built part, and it is no release.
 
 The app is in closed alpha: members sign in, and guests open the share link they were given once in the same browser. Never ask for the share link, because it must not be in a chat. Without access, give the user your table instead.
 
@@ -136,7 +136,7 @@ Not recommended for a part that somebody will build or buy, but possible, and a 
 1. Offer it if the user is stuck or in a hurry. Do not make them answer every question first. If they gave only a nominal voltage, say that you take it as the maximum.
 2. Say once, clearly: the assumed values mostly come from the closest known design, so the result says more about that design than about the user's system. It can be far off.
 3. Use `assume=` for what nobody gave, not `set=` with a number of your own. Only then does the page mark it as assumed.
-4. The page shows a quick estimate before the approval. If the user brings back a warning from it, such as "No option is expected to pass", say in one sentence what it means and which input causes it. Too hot: the continuous current. Ask for the real value of that input first. If nobody knows it, propose one and say that it is your proposal, not a measured value. If the user agrees, it goes in with `set=` in place of its `assume=`. Never lower a real rating to make it pass. Then the table and the new link, in the same answer.
+4. The page shows a quick estimate before the approval. If the user brings back a warning from it, such as "No option is expected to pass", say in one sentence what it means and which input causes it. Too hot: for each option the page says which loss is the larger part, copper, which the continuous current sets, or core, which the peak common-mode current sets. Ask for the real value of that input first. If nobody knows it, propose one and say that it is your proposal, not a measured value. If the user agrees, it goes in with `set=` in place of its `assume=`. Never lower a real rating to make it pass. Then the table and the new link, in the same answer.
 5. Afterwards, replace the assumed values with real ones, in new iterations. Start with the current, the voltage and the switching frequency.
 
 For other parts, a link with only the inputs under "Needed" is enough. The rest is assumed.
@@ -151,6 +151,7 @@ For other parts, a link with only the inputs under "Needed" is enough. The rest 
 | `ferrasage projects suggest`, `ferrasage projects size` | Nothing replaces these. Say which way a change moves the result, and that it is not sized |
 | `ferrasage projects designs` | Ask the user which known design they start from, or leave it to the page |
 | `ferrasage compare` | Compare the two result files yourself: rows with the same case, quantity and position |
+| `ferrasage projects measure` | Not possible without the command: it needs the files of the run. The project page has the simulated impedance curve of each option |
 | `ferrasage auto-approve` | Not possible without the command. The user approves each simulation on the page |
 | `ferrasage doctor` | Ask the user what the page says |
 
