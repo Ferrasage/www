@@ -3,7 +3,7 @@ import { Section } from "./Section";
 const ITERATIONS = [
   { name: "Iteration 1", change: "Your first inputs" },
   { name: "Iteration 2", change: "One input changed" },
-  { name: "Iteration 3", change: "The one you build" },
+  { name: "Iteration 3", change: "The one you build and verify" },
   { name: "RTM", change: "Released to manufacturing" },
 ];
 
@@ -38,15 +38,22 @@ export function IterateApp({ variant }) {
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </summary>
-            <div data-id="iterate-app-ail" className="mt-1 space-y-2 text-pretty text-sm text-section-muted">
+            <div
+              data-id="iterate-app-ail"
+              className="mt-1 space-y-2 text-pretty text-sm text-section-muted"
+            >
               <p>
-                <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
-                Ferrasage is the agent. With the command, it sizes, compares and iterates by itself, and you move from carrying each step
-                (HITL) to supervising the loop (HOTL). Without it, it prepares the inputs and a link, and you carry each step.
+                <strong className="font-semibold text-section-heading">
+                  Agent in the Loop (AITL).
+                </strong>{" "}
+                Ferrasage is the agent. With the command, it sizes, compares and
+                iterates by itself, and you move from carrying each step (HITL)
+                to supervising the loop (HOTL). Without it, it prepares the
+                inputs and a link, and you carry each step.
               </p>
               <p>
-                Change an input yourself, or let your agent propose one. You approve each new run, and every iteration stays in the
-                project.
+                Change an input yourself, or let your agent propose one. You
+                approve each new run, and every iteration stays in the project.
               </p>
             </div>
           </details>
