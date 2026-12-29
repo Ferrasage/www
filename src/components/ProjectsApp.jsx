@@ -90,12 +90,13 @@ export function ProjectsApp({ variant }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-pretty text-sm text-section-muted">
-              It asks for what is missing, works out the spec with you, then sizes and iterates on the design autonomously. No simulation runs until you approve.
-            </p>
+            <p className="mt-3 text-pretty text-sm text-section-muted">It asks for what is missing. No simulation runs until you approve.</p>
             <div data-id="projects-app-agent" className="mt-4 border-t border-section-border pt-4">
               <AgentPill>Pair with your agent</AgentPill>
               <PoweredByCli className="mt-1.5 pl-1" />
+              <p className="mt-2 text-pretty text-sm text-section-muted">
+                It works out the spec with you, then sizes and iterates on the design autonomously.
+              </p>
             </div>
           </Step>
 
