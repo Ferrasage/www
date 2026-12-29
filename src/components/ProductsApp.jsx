@@ -25,6 +25,9 @@ export function ProductsApp({ variant }) {
           <h2 id="products-app-title" className="text-balance text-3xl font-bold leading-tight text-section-heading">
             From single parts to one power product
           </h2>
+          <p data-id="products-app-time" className="mt-3 text-balance text-lg font-semibold text-section-heading">
+            Time to product: from years to <span className="text-section-accent">weeks</span>
+          </p>
           <ul className="mt-5 space-y-3">
             {STEPS.map((step) => (
               <li key={step.name} className="border-l-2 border-section-accent/60 pl-4">
