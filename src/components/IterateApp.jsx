@@ -28,8 +28,9 @@ export function IterateApp({ variant }) {
             Hardware-in-the-loop tests a controller against a simulated plant before anything is built. Ferrasage is the agent in the loop. With
             the Ferrasage command, it works from the spec to the simulation: it proposes a change, its engine sizes it and the 2D and 3D
             solvers say what the physics does, and it corrects its proposal until the checks pass or says why it cannot. The critic is a
-            deterministic engine, not another AI model. It fits your human-in-the-loop (HITL) workflow seamlessly: the approval on the page
-            stays, and you step in when something is missing or fails. Every number comes from a solver, never from the agent.
+            deterministic engine, not another AI model. With the command, it is a progression from HITL, where you carry each step, to
+            AITL with you on the loop (HOTL): the approval on the page stays, and you step in when something is missing or fails. Every
+            number comes from a solver, never from the agent.
           </p>
         </div>
         <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch" aria-label="An example with three iterations, up to release to manufacturing (RTM)">

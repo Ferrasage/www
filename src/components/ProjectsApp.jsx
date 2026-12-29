@@ -100,8 +100,9 @@ export function ProjectsApp({ variant }) {
                 <strong className="font-semibold text-section-heading">Agent in the Loop (AITL).</strong>{" "}
                 Ferrasage is the agent in the loop. With the Ferrasage command, it works out the spec with you, then sizes and iterates
                 autonomously: it runs{" "}<code>ferrasage projects size</code> and <code>ferrasage compare</code> itself, reads the simulation's
-                findings and starts the next run. You supervise the design loop and review the designs it ends with. Without the command, in a
-                cloud chat, it prepares the inputs and a link, and you carry each step and approve.
+                findings and starts the next run. That is a progression from HITL, where you carry each step, to AITL with you on the loop
+                (HOTL): you supervise the design loop and review the designs it ends with. Without the command, in a cloud chat, it prepares
+                the inputs and a link, and you carry each step and approve.
               </p>
             </div>
           </Step>
