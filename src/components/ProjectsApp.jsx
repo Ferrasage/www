@@ -24,6 +24,7 @@ const ITERATIONS = [
   { name: "Iteration 1", change: "Your first inputs" },
   { name: "Iteration 2", change: "One input changed" },
   { name: "Iteration 3", change: "The one you build" },
+  { name: "RTM", change: "Released to manufacturing" },
 ];
 
 function Step({ title, note, children }) {
@@ -152,7 +153,7 @@ export function ProjectsApp({ variant }) {
 
         <div
           data-id="projects-app-iterate"
-          className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-5 border-t border-section-border pt-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-10"
+          className="mt-8 grid grid-cols-[minmax(0,1fr)] items-center gap-5 border-t border-section-border pt-6 lg:mt-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2.4fr)] lg:gap-10"
         >
           <div>
             <h3 className="text-lg font-bold text-section-heading">Iterate until it fits</h3>
@@ -160,12 +161,12 @@ export function ProjectsApp({ variant }) {
               Change an input yourself, or let your agent propose one. You approve each new run, and every iteration stays in the project.
             </p>
           </div>
-          <ol className="flex flex-col gap-2 sm:flex-row sm:items-center" aria-label="An example with three iterations">
+          <ol className="flex flex-col gap-2 sm:flex-row sm:items-stretch" aria-label="An example with three iterations, up to release to manufacturing (RTM)">
             {ITERATIONS.map((step, i) => {
               const last = i === ITERATIONS.length - 1;
               return (
                 <li key={step.name} className="flex min-w-0 flex-col gap-2 sm:flex-1 sm:flex-row sm:items-center">
-                  <span className={`min-w-0 flex-1 rounded-xl border px-4 py-2.5 ${last ? "border-section-accent bg-section-surface" : "border-section-border"}`}>
+                  <span className={`min-w-0 flex-1 self-stretch rounded-xl border px-4 py-2.5 ${last ? "border-section-accent bg-section-surface" : "border-section-border"}`}>
                     <span className="block font-semibold text-section-heading">{step.name}</span>
                     <span className="block text-sm text-section-muted">{step.change}</span>
                   </span>
