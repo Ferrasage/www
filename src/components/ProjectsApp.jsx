@@ -3,7 +3,6 @@ import { APP_URL, PROJECTS_ID } from "../data/app";
 import { PARTS as EXAMPLES, VIEWS } from "../data/exampleParts";
 import { AgentPill, PoweredByCli } from "./AgentPill";
 import { Choice } from "./Choice";
-import { Curves } from "./Curves";
 import { HousedPart } from "./HousedPart";
 import { Section } from "./Section";
 
@@ -40,7 +39,7 @@ function Step({ title, note, children }) {
 }
 
 /** The way into Ferrasage Projects, for people who can open the app or got the link ferrasage.com/#projects-app: what goes in, what happens, what comes out, and how to go on from there. */
-export function ProjectsApp({ variant, curves = true }) {
+export function ProjectsApp({ variant }) {
   const [example, setExample] = useState(EXAMPLES[0].id);
   const [view, setView] = useState(VIEWS[0].id);
   const part = EXAMPLES.find((one) => one.id === example);
@@ -157,8 +156,6 @@ export function ProjectsApp({ variant, curves = true }) {
             ))}
           </ul>
         </div>
-
-        {curves && <Curves part={part} />}
 
         <div
           data-id="projects-app-iterate"
