@@ -1,6 +1,7 @@
-# Installs the ferrasage command as people do, on each system. Only the finished package: its own tests are where its source is.
-# Before a release: deploy/release-cli.sh of the source puts the new files on a branch cli-test/VERSION, and publishes them only if this passes.
-# After it: started by hand or by that script, with the lines that people copy.
+# Publishes the ferrasage command: deploy/release-cli.sh --publish of its source puts a new version on a branch cli-test/VERSION. This installs it from there
+# as people do, and only if that works on each system puts it on main, which is the website. Then it tries the lines that people copy.
+# By hand, it only tries those lines. Its own tests are where its source is.
+# macOS is skipped, because its machines are often not free for a long time: the release tries the package on a Mac first. To switch it on: gh variable set CI_MACOS --body on
 name: CLI install
 on:
   push:
@@ -8,6 +9,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: cli-${{ github.ref }}
 defaults:
   run:
     shell: bash
@@ -17,12 +20,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     env:
       SITE: http://127.0.0.1:8123  # this branch in place of the website; the scripts are otherwise unchanged
-    steps:
+    steps: &package
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -61,15 +64,57 @@ jobs:
           mkdir project && ferrasage skills install --dir project
           test -f project/.claude/skills/ferrasage-design/SKILL.md
 
+  package-macos:
+    if: github.event_name == 'push' && vars.CI_MACOS == 'on'
+    runs-on: macos-latest
+    timeout-minutes: 10
+    env:
+      SITE: http://127.0.0.1:8123
+    steps: *package
+
+  publish:
+    needs: [package, package-macos]
+    if: ${{ !cancelled() && needs.package.result == 'success' && (needs.package-macos.result == 'success' || needs.package-macos.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Only a new version of the command
+        run: |
+          git fetch -q origin main
+          changed=$(git diff --name-only origin/main...HEAD)
+          [ -n "$changed" ]
+          if echo "$changed" | grep -v '^public/cli/'; then echo "::error::This branch changes more than the command"; exit 1; fi
+          if git diff --name-only --diff-filter=MD origin/main...HEAD | grep '\.whl$'; then echo "::error::A published version is never replaced"; exit 1; fi
+      - name: Put it on the website
+        run: git push origin HEAD:main || { echo "::error::main changed meanwhile. Nothing was published. Start the release again."; exit 1; }
+      - name: Wait until the website has it
+        run: |
+          wheel=$(grep -oE 'ferrasage-[0-9.]+-py3-none-any\.whl' public/cli/install.sh | head -1)
+          for file in "$wheel" install.sh install.ps1 cli-less/llms.txt; do  # an address that is not there yet answers with the home page, so compare
+            for i in $(seq 1 120); do
+              if curl -fsSL "https://ferrasage.com/cli/$file" -o live && cmp -s live "public/cli/$file"; then continue 2; fi
+              sleep 5
+            done
+            echo "::error::$file is on main, but the website does not have it after 10 minutes. Look at its deployment."; exit 1
+          done
+      - name: Remove the branch
+        run: git push origin --delete "$GITHUB_REF_NAME"
+
   published:
-    if: github.event_name == 'workflow_dispatch'
+    needs: publish
+    if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.publish.result == 'success') }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
-    steps:
+    steps: &published
       - name: Install (macOS, Linux)
         if: runner.os != 'Windows'
         run: curl -fsSL https://ferrasage.com/cli/install.sh | sh
@@ -82,3 +127,10 @@ jobs:
           export PATH="$HOME/.local/bin:$PATH"
           ferrasage --version
           ferrasage projects --help
+
+  published-macos:
+    needs: publish
+    if: ${{ !cancelled() && vars.CI_MACOS == 'on' && (github.event_name == 'workflow_dispatch' || needs.publish.result == 'success') }}
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps: *published
