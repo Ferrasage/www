@@ -151,6 +151,7 @@ For other parts, a link with only the inputs under "Needed" is enough. The rest 
 | `ferrasage projects suggest`, `ferrasage projects size` | Nothing replaces these. Say which way a change moves the result, and that it is not sized |
 | `ferrasage projects designs` | Ask the user which known design they start from, or leave it to the page |
 | `ferrasage compare` | Compare the two result files yourself: rows with the same case, quantity and position |
+| `ferrasage projects pull`, `ferrasage projects check` | Not possible without the command. Compare the values on the project page with the user's own limits, and say which value has no answer. A KiCad board or schematic is checked in KiCad |
 | `ferrasage projects measure` | Not possible without the command: it needs the files of the run. The project page has the simulated impedance curve of each option |
 | `ferrasage auto-approve` | Not possible without the command. The user approves each simulation on the page |
 | `ferrasage doctor` | Ask the user what the page says |
