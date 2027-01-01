@@ -141,6 +141,56 @@ Not recommended for a part that somebody will build or buy, but possible, and a 
 
 For other parts, a link with only the inputs under "Needed" is enough. The rest is assumed.
 
+## The acceptance test
+
+You can write the user's acceptance test for the design, while you work out the inputs. It is a file with their limits in Rego, the language of the open-source tool Conftest. The engineer reviews it and adds it to their repository, where a GitHub Action checks each new iteration against it. Offer it once the ratings are settled, and say in one sentence what it is for.
+
+1. **With the first link:** write `acceptance.rego` from what the user already told you.
+2. **With the handoff of each iteration:** go through the limits together. Show each one next to the result, and ask what is missing, such as loss or size. A limit says what the product needs. Never loosen one, or make one up, so that a result passes: only the user changes a limit, and for a reason that you note beside it.
+3. **Review:** show the whole file and a table of its limits, each with who gave it. Say that you could not run it. The engineer decides whether it is right.
+4. **In their repository:** they add `acceptance.rego`, and `snapshot.json` from the handoff: the design with its simulated results. Copy that one exactly, never write or change it yourself. After a new iteration, only `snapshot.json` is replaced.
+
+This `acceptance.rego` is for a buck inductor, 48 V to 12 V, 240 W, 200 kHz, at most 90 °C:
+
+    # The first limits of this design, for Conftest: only what was given for it. `input` is snapshot.json, from the handoff of the project or `ferrasage projects pull`.
+    # Add your own, such as for p_total_w (loss, W), volume_cm3 or length_mm (longest side): copy the two lines of a limit. With two lines, a missing value fails too.
+    package main
+
+    keeps_temp_c if input.values["temp_c"] <= 90
+    deny contains sprintf("Hottest spot is %v °C, at most 90 °C", [object.get(input.values, "temp_c", "not known, in")]) if not keeps_temp_c
+
+    # What the part is for. A new iteration must not change it to pass
+    given := {"converter": "buck", "vin_v": 48, "vout_v": 12, "power_w": 240, "f_sw_khz": 200}
+    deny contains sprintf("%s has to stay %v", [name, value]) if {
+    	some name, value in given
+    	not input.inputs[name] == value
+    }
+
+    # Ferrasage's own checks have to pass too
+    deny contains "The snapshot has no checks of Ferrasage" if not input.checks[0]
+    deny contains sprintf("Ferrasage: %s", [check.label]) if {
+    	some check in input.checks
+    	not check.passed == true
+    }
+
+- **Limits:** only what the user gave. `t_max_c` is `temp_c` at most; `epc_max_pf` is `c_cm_pf` at most; `l_dm_target_uh` is `l_dm_uh` at least; `loss_db` at 150, 1000 or 10000 kHz is `loss_db.150`, `loss_db.1000` or `loss_db.10000` at least. Ask whether they also have a limit for the loss (`p_total_w`, W), the volume (`volume_cm3`) or the longest side (`length_mm`). Never make one up.
+- **`given`:** the ratings that the user gave, with the input names from above. Nothing that is only assumed.
+
+**The GitHub Action** is `ferrasage/actions/design-review`, public, with its description at https://github.com/ferrasage/actions. It needs no Ferrasage login. Give the user this file as `.github/workflows/design-review.yml`, with their own paths:
+
+    on: [push, pull_request]
+    permissions:
+      contents: read
+    jobs:
+      check:
+        runs-on: ubuntu-latest
+        steps:
+          - uses: actions/checkout@v7
+          - uses: ferrasage/actions/design-review@v1
+            with:
+              snapshot: path/to/snapshot.json
+              conftest: path/to/acceptance.rego
+
 ## When a handoff names a command
 
 | Command in the handoff | Do this instead |
@@ -151,7 +201,7 @@ For other parts, a link with only the inputs under "Needed" is enough. The rest 
 | `ferrasage projects suggest`, `ferrasage projects size` | Nothing replaces these. Say which way a change moves the result, and that it is not sized |
 | `ferrasage projects designs` | Ask the user which known design they start from, or leave it to the page |
 | `ferrasage compare` | Compare the two result files yourself: rows with the same case, quantity and position |
-| `ferrasage projects pull`, `ferrasage projects check` | Not possible without the command. Compare the values on the project page with the user's own limits, and say which value has no answer. A KiCad board or schematic is checked in KiCad |
+| `ferrasage projects pull`, `ferrasage projects check` | `snapshot.json` is in the handoff. The check runs as a GitHub Action. See "The acceptance test". Compare the page with them, and say what is open. Check KiCad files in KiCad |
 | `ferrasage projects measure` | Not possible without the command: it needs the files of the run. The project page has the simulated impedance curve of each option |
 | `ferrasage auto-approve` | Not possible without the command. The user approves each simulation on the page |
 | `ferrasage doctor` | Ask the user what the page says |
@@ -161,7 +211,7 @@ For other parts, a link with only the inputs under "Needed" is enough. The rest 
 1. Ask the user to copy the agent handoff from the project page into this chat ("Pair with your agent"). It has the inputs, results, problems and decisions, and its job ID. You need nothing else to read it, compare the options and explain them.
 2. Work out the next change with the user: start with the known problems, and propose at most three changes with what each costs. Say that they are not sized or simulated.
 3. Make the link for the next iteration as "Propose inputs for a new iteration" in the handoff says. It lists the inputs that can change, for every part. For example: `https://app.ferrasage.com/?project=JOB&set=i_cm_peak_a:2`. Never make up a job ID. If the handoff has no such section, the project cannot have a new iteration.
-4. The user checks and approves on the page. When it has finished, ask for the handoff of the new iteration, and compare the two in a table.
+4. The user checks and approves on the page. When it has finished, ask for the handoff of the new iteration, and compare the two in a table. Then go through the limits again: see "The acceptance test".
 
 ## What to keep to
 
