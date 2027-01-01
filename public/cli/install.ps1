@@ -6,8 +6,8 @@
 & {
     $ErrorActionPreference = "Stop"
     $uvVersion = "0.13.11"  # tried with this one; see "Release" in docs/cli.md
-    $sha256 = "991cc165b306ea7ca1a4752035df4c3a1ad7a4b00c654642afd830ad2d9d91f7"  # deploy/release-cli.sh fills it in
-    $package = if ($env:FERRASAGE_CLI_SOURCE) { $env:FERRASAGE_CLI_SOURCE } else { "https://ferrasage.com/cli/ferrasage-0.16.5-py3-none-any.whl" }  # or a file or folder, for testing: not checked
+    $sha256 = "4ad20b5c740e86b39670281d4ed62938510ad59cdf198f28acc990df664eeaf5"  # deploy/release-cli.sh fills it in
+    $package = if ($env:FERRASAGE_CLI_SOURCE) { $env:FERRASAGE_CLI_SOURCE } else { "https://ferrasage.com/cli/ferrasage-0.17.0-py3-none-any.whl" }  # or a file or folder, for testing: not checked
     if (-not $env:FERRASAGE_CLI_SOURCE -and $PSScriptRoot -and (Test-Path "$PSScriptRoot/pyproject.toml")) { $package = $PSScriptRoot }  # started from the repository: install that
     $env:Path = "$HOME\.local\bin;$env:Path"
     if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
