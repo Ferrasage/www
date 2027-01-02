@@ -72,13 +72,10 @@ export function IterateApp({ variant }) {
             </div>
           </details>
         </div>
-        {/* On a phone everything joins into one card. From sm on, the stages stand side by side on the platform. */}
-        <div
-          data-id="iterate-app-platform"
-          className="overflow-hidden rounded-2xl border border-section-border sm:overflow-visible sm:rounded-none sm:border-0"
-        >
+        {/* The platform floats below the stages. On a phone the stages run downwards, from sm on from left to right. */}
+        <div data-id="iterate-app-platform">
           <ol
-            className="divide-y divide-section-border sm:grid sm:grid-cols-4 sm:gap-x-7 sm:divide-y-0"
+            className="grid gap-7 sm:grid-cols-4"
             aria-label="The stages of a design, up to release to manufacturing (RTM)"
           >
             {STAGES.map((stage, i) => {
@@ -86,11 +83,11 @@ export function IterateApp({ variant }) {
               return (
                 <li
                   key={stage.name}
-                  className="relative px-4 py-2 text-center sm:p-0"
+                  className="relative text-center"
                 >
                   <span
                     title={stage.title}
-                    className={`block font-semibold text-section-heading sm:rounded-xl sm:border sm:px-2 sm:py-2 sm:text-sm ${last ? "sm:border-section-accent sm:bg-section-surface" : "sm:border-section-border"}`}
+                    className={`block rounded-xl border px-2 py-2 text-sm font-semibold text-section-heading ${last ? "border-section-accent bg-section-surface" : "border-section-border"}`}
                   >
                     {stage.name}
                   </span>
@@ -98,7 +95,7 @@ export function IterateApp({ variant }) {
                     <svg
                       viewBox="0 0 24 24"
                       aria-hidden="true"
-                      className="absolute -right-6 top-2.5 hidden size-5 fill-none stroke-section-accent stroke-[1.6] sm:block"
+                      className="absolute -bottom-6 left-1/2 size-5 -translate-x-1/2 rotate-90 fill-none stroke-section-accent stroke-[1.6] sm:-right-6 sm:bottom-auto sm:left-auto sm:top-2.5 sm:translate-x-0 sm:rotate-0"
                       strokeLinecap="round"
                       strokeLinejoin="round"
                     >
@@ -111,7 +108,7 @@ export function IterateApp({ variant }) {
           </ol>
           <div
             data-id="iterate-app-kits"
-            className="grid grid-cols-2 divide-x divide-section-border border-t border-section-border text-center text-sm text-section-muted sm:mt-5 sm:rounded-t-xl sm:border"
+            className="mt-7 grid grid-cols-2 divide-x divide-section-border rounded-t-xl border border-section-border text-center text-sm text-section-muted sm:mt-5"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, currentColor 10%, transparent) 10px 11px)",
@@ -133,7 +130,7 @@ export function IterateApp({ variant }) {
           </div>
           <p
             data-id="iterate-app-ferrasage"
-            className="border-t border-section-accent bg-section-surface px-4 py-4 text-center sm:rounded-b-xl sm:border"
+            className="rounded-b-xl border border-section-accent bg-section-surface px-4 py-2 text-center"
           >
             <strong className="text-xl font-bold text-section-heading">
               Ferrasage
