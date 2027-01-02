@@ -130,8 +130,9 @@ export function IterateApp({ variant }) {
           </div>
           <p
             data-id="iterate-app-ferrasage"
-            className="rounded-b-xl border border-section-accent bg-section-surface px-4 py-2 text-center"
+            className="flex items-center justify-center gap-1 rounded-b-xl border border-section-accent bg-section-surface px-4 py-2"
           >
+            <img src="/logo-dark.svg" alt="" className="-my-1 size-9" />
             <strong className="text-xl font-bold text-section-heading">
               Ferrasage
             </strong>
