@@ -1,29 +1,56 @@
 import { Section } from "./Section";
 
-// What helps in each stage: only what exists today.
+// What helps in each stage: only what exists today. What does not is marked as planned.
 const STAGES = [
   {
     name: "First inputs",
-    features: ["Spec with your agent", "Known designs"],
+    features: [
+      "Ferrasage CLI",
+      "Skills for your AI agent",
+      "Web app, nothing to install",
+      "Limits as Rego or pytest",
+    ],
   },
   {
     name: "Hill-climbing",
-    features: ["Sizing in seconds", "2D and 3D simulation", "Autofix"],
+    features: [
+      "Sizing in seconds",
+      "3D FEM: field, heat, capacitance",
+      "Agents compare candidates",
+      "Autofix",
+    ],
   },
   {
     name: "Build and verify",
-    features: ["CAD and circuit models", "Your acceptance test"],
+    features: [
+      "STEP and GLB CAD",
+      "SPICE, Modelica, Touchstone",
+      "Lab S21 against simulation",
+      "GitHub Action for acceptance tests",
+    ],
   },
   {
     name: "RTM",
     title: "Release to manufacturing",
-    features: ["Design review in Git", "Plan of what is open"],
+    features: [
+      "Versioned design in Git",
+      "KiCad board and schematic checks",
+      "RTM readiness: settled and open",
+    ],
   },
 ];
 
 const KITS = [
-  { short: "SDK", long: "Software Development Kit" },
-  { short: "HDK", long: "Hardware Development Kit" },
+  {
+    short: "SDK",
+    long: "Software Development Kit",
+    features: "CLI, agent skills, GitHub Action. Planned: API for your own apps",
+  },
+  {
+    short: "HDK",
+    long: "Hardware Development Kit",
+    features: "CAD, circuit models, lab measurements. Planned: BOM, test pack",
+  },
 ];
 
 /** How a design gets there, for single parts and products alike. Shown to the same people as ProjectsApp, below ProductsApp. The long text is folded behind "How it works". */
@@ -119,29 +146,28 @@ export function IterateApp({ variant }) {
               );
             })}
           </ol>
-          <p
+          <div
             data-id="iterate-app-kits"
-            className="flex flex-wrap items-baseline justify-center gap-x-3 border-t border-section-border px-4 py-2 text-sm text-section-muted sm:mt-5 sm:rounded-t-xl sm:border"
+            className="grid grid-cols-2 divide-x divide-section-border border-t border-section-border text-center text-sm text-section-muted sm:mt-5 sm:rounded-t-xl sm:border"
             style={{
               backgroundImage:
                 "repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, currentColor 10%, transparent) 10px 11px)",
             }}
           >
-            {KITS.map((kit, i) => (
-              <span key={kit.short} className="contents">
-                {i > 0 && <span aria-hidden="true">/</span>}
-                <span>
-                  <abbr
-                    title={kit.long}
-                    className="font-semibold text-section-heading no-underline"
-                  >
-                    {kit.short}
-                  </abbr>
-                  <span className="hidden lg:inline"> {kit.long}</span>
+            {KITS.map((kit) => (
+              <p key={kit.short} className="px-4 py-2.5">
+                <strong className="font-semibold text-section-heading">
+                  <span className="sm:hidden">{kit.short}</span>
+                  <span className="hidden sm:inline">
+                    {kit.long} ({kit.short})
+                  </span>
+                </strong>
+                <span className="mt-1 hidden text-pretty text-xs sm:block">
+                  {kit.features}
                 </span>
-              </span>
+              </p>
             ))}
-          </p>
+          </div>
           <p
             data-id="iterate-app-ferrasage"
             className="border-t border-section-accent bg-section-surface px-4 py-4 text-center sm:rounded-b-xl sm:border"
