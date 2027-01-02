@@ -3,7 +3,7 @@ import { Section } from "./Section";
 const STAGES = [
   { name: "First inputs" },
   { name: "Hill-climbing" },
-  { name: "Build and verify" },
+  { name: "Build and measure" },
   { name: "RTM", title: "Release to manufacturing" },
 ];
 
