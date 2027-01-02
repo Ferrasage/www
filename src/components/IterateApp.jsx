@@ -1,55 +1,23 @@
 import { Section } from "./Section";
 
-// What helps in each stage: only what exists today. What does not is marked as planned.
 const STAGES = [
-  {
-    name: "First inputs",
-    features: [
-      "Ferrasage CLI",
-      "Skills for your AI agent",
-      "Web app, nothing to install",
-      "Limits as Rego or pytest",
-    ],
-  },
-  {
-    name: "Hill-climbing",
-    features: [
-      "Sizing in seconds",
-      "3D FEM: field, heat, capacitance",
-      "Agents compare candidates",
-      "Autofix",
-    ],
-  },
-  {
-    name: "Build and verify",
-    features: [
-      "STEP and GLB CAD",
-      "SPICE, Modelica, Touchstone",
-      "Lab S21 against simulation",
-      "GitHub Action for acceptance tests",
-    ],
-  },
-  {
-    name: "RTM",
-    title: "Release to manufacturing",
-    features: [
-      "Versioned design in Git",
-      "KiCad board and schematic checks",
-      "RTM readiness: settled and open",
-    ],
-  },
+  { name: "First inputs" },
+  { name: "Hill-climbing" },
+  { name: "Build and verify" },
+  { name: "RTM", title: "Release to manufacturing" },
 ];
 
 const KITS = [
   {
     short: "SDK",
     long: "Software Development Kit",
-    features: "CLI, agent skills, GitHub Action. Planned: API for your own apps",
+    features:
+      "CLI, agent skills, API for your own apps, GitHub Action for acceptance tests",
   },
   {
     short: "HDK",
     long: "Hardware Development Kit",
-    features: "CAD, circuit models, lab measurements. Planned: BOM, test pack",
+    features: "CAD, circuit models, lab measurements, BOM, test pack",
   },
 ];
 
@@ -111,18 +79,18 @@ export function IterateApp({ variant }) {
         >
           <ol
             className="divide-y divide-section-border sm:grid sm:grid-cols-4 sm:gap-x-7 sm:divide-y-0"
-            aria-label="The stages of a design, up to release to manufacturing (RTM), and what helps in each"
+            aria-label="The stages of a design, up to release to manufacturing (RTM)"
           >
             {STAGES.map((stage, i) => {
               const last = i === STAGES.length - 1;
               return (
                 <li
                   key={stage.name}
-                  className="relative grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 px-4 py-3 sm:block sm:p-0"
+                  className="relative px-4 py-2 text-center sm:p-0"
                 >
                   <span
                     title={stage.title}
-                    className={`block font-semibold text-section-heading sm:rounded-xl sm:border sm:px-2 sm:py-2 sm:text-center sm:text-sm ${last ? "sm:border-section-accent sm:bg-section-surface" : "sm:border-section-border"}`}
+                    className={`block font-semibold text-section-heading sm:rounded-xl sm:border sm:px-2 sm:py-2 sm:text-sm ${last ? "sm:border-section-accent sm:bg-section-surface" : "sm:border-section-border"}`}
                   >
                     {stage.name}
                   </span>
@@ -137,11 +105,6 @@ export function IterateApp({ variant }) {
                       <path d="M5 12h13m-5-5 5 5-5 5" />
                     </svg>
                   )}
-                  <ul className="space-y-1 text-sm text-section-muted sm:mt-3 sm:px-1 sm:text-center sm:text-xs">
-                    {stage.features.map((feature) => (
-                      <li key={feature}>{feature}</li>
-                    ))}
-                  </ul>
                 </li>
               );
             })}
@@ -162,7 +125,7 @@ export function IterateApp({ variant }) {
                     {kit.long} ({kit.short})
                   </span>
                 </strong>
-                <span className="mt-1 hidden text-pretty text-xs sm:block">
+                <span className="mt-1 block text-pretty text-xs">
                   {kit.features}
                 </span>
               </p>
