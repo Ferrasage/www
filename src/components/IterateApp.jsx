@@ -146,12 +146,9 @@ export function IterateApp({ variant }) {
             data-id="iterate-app-ferrasage"
             className="border-t border-section-accent bg-section-surface px-4 py-4 text-center sm:rounded-b-xl sm:border"
           >
-            <strong className="block text-xl font-bold text-section-heading">
+            <strong className="text-xl font-bold text-section-heading">
               Ferrasage
             </strong>
-            <span className="text-sm text-section-muted">
-              One platform for every stage
-            </span>
           </p>
         </div>
       </div>
