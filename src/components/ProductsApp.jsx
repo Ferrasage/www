@@ -52,7 +52,7 @@ export function ProductsApp({ variant }) {
           </svg>
           <figcaption className="mt-2 text-balance text-center text-sm text-section-muted">
             <span className="block font-semibold text-section-heading">Power supply, 230 V to 48 V, 4 kW</span>
-            {PARTS.join(" · ")}. Plain blocks: parts from others. Illustration.
+            {PARTS.join(" · ")}. Plain blocks: Bring Your Own Component. Illustration.
           </figcaption>
         </figure>
       </div>
